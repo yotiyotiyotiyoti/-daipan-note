@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台パン測定ノート</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#16202c;--sub:#5b6878;--line:#d5dde6;--acc:#1f5fbf;--accT:#fff;--peak:#d9381e;--bar:#1f5fbf;--ok:#1b7a4b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--card:#18222f;--ink:#e8eef5;--sub:#9aa8b8;--line:#2a3646;--acc:#6aa4ff;--accT:#0b1420;--peak:#ff6b4d;--bar:#6aa4ff;--ok:#5fd09a}}
+:root[data-theme="dark"]{--bg:#0f1620;--card:#18222f;--ink:#e8eef5;--sub:#9aa8b8;--line:#2a3646;--acc:#6aa4ff;--accT:#0b1420;--peak:#ff6b4d;--bar:#6aa4ff;--ok:#5fd09a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.55;font-size:16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:12px 16px 0;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 8px;letter-spacing:.02em}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;padding:10px 0;font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--sub);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+main{max-width:640px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.peak{display:flex;align-items:flex-end;gap:14px}
+.peak .num{font-size:76px;line-height:1;font-weight:800;color:var(--peak);font-variant-numeric:tabular-nums}
+.peak .unit{font-size:18px;color:var(--sub);padding-bottom:10px}
+.now{color:var(--sub);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.meter{height:14px;background:var(--line);border-radius:7px;overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc)}
+.meter b{position:absolute;top:0;bottom:0;width:3px;background:var(--peak);left:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.btn,select,input{font:inherit;color:var(--ink)}
+button.btn{padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+h2 .tag{display:inline-block;background:var(--acc);color:var(--accT);border-radius:6px;padding:1px 9px;font-size:13px;margin-right:8px;font-weight:700}
+h2 .tag.one{background:var(--sub)}
+details>summary{cursor:pointer;font-weight:700;padding:2px 0}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+button.btn:focus-visible,input:focus-visible,select:focus-visible,.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=number],input[type=text]{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.msg{min-height:1.4em;font-size:14px;margin-top:8px;color:var(--ok)}
+.msg.err{color:var(--peak)}
+.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.chips button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;cursor:pointer;color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:5px 4px;text-align:center;font-size:13px}
+th{color:var(--sub);font-weight:600}
+td input{padding:8px 4px;text-align:center;min-width:48px}
+td.nm input{text-align:left;min-width:100px}
+td.avg{font-weight:800;font-variant-numeric:tabular-nums;min-width:56px}
+td.x button{border:0;background:none;color:var(--sub);font-size:20px;cursor:pointer;padding:4px 8px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--sub);font-size:10px;font-family:inherit}
+svg .v{fill:var(--ink);font-weight:700}
+svg rect{fill:var(--bar)}
+svg line{stroke:var(--line)}
+.danger{color:var(--peak)}
+input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
+.fres{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fres>div{background:var(--bg);border-radius:8px;padding:10px}
+.fres b{font-size:26px;font-variant-numeric:tabular-nums}
+.fres small{color:var(--sub)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:10px 0 0}
+.chk input{width:20px;height:20px;margin:0}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/1-23:30（フォームURL入り）</small></h1>
+<div class="tabs" role="tablist">
+<button role="tab" id="t1" aria-selected="true">叩く人</button>
+<button role="tab" id="t3" aria-selected="false">聞く人</button>
+<button role="tab" id="t2" aria-selected="false">記録とグラフ</button>
+</div>
+</div>
+<main>
+
+<section id="p1">
+<div id="micslot1"><div class="card" id="miccard">
+<div class="peak"><div class="num" id="peak">--</div><div class="unit">dB（最大）</div></div>
+<div class="now">いまの音：<span id="now">--</span> dB</div>
+<div class="now">余韻（30dB下がるまで）：<span id="ldec">--</span> 秒</div>
+<div class="meter" aria-hidden="true"><i id="bar"></i><b id="pk"></b></div>
+<div class="row">
+<button class="btn pri" id="start">マイクを始める</button>
+<button class="btn" id="reset">最大値をリセット</button>
+</div>
+<div class="msg" id="mmsg"></div>
+<p class="hint">台パンの音は一瞬なので、叩いたあとも最大値が残ります。叩く前に「最大値をリセット」を押してください。</p>
+</div></div>
+
+<div class="card">
+<h2>条件のくじ引き</h2>
+<div class="fres">
+<div><small>いまの試行番号</small><br><b id="dtrial">--</b></div>
+<div><small>いまの条件</small><br><b id="dcond" style="font-size:19px">--</b></div>
+</div>
+<div class="now" id="dcount" style="margin-top:10px"></div>
+<div class="now" id="dsets" style="margin-top:0"></div>
+<ol id="dlist" style="margin:6px 0 0;padding-left:24px"></ol>
+<div class="row"><button class="btn pri" id="ddraw">くじを引く</button><button class="btn" id="dprev">ひとつ取り消す</button></div>
+<div class="row"><button class="btn" id="dnext">次のセットへ</button><button class="btn" id="dback">前のセットへ</button><button class="btn danger" id="dreset">リセット</button></div>
+<label for="dstart">試行番号（直したいときは、数字を変えて、枠の外を押してください）</label>
+<input type="number" id="dstart" min="1" step="1" inputmode="numeric">
+<div class="row"><button class="btn" id="dcopy">対応表をコピー</button><button class="btn danger" id="dclr">すべて消す（くじと対応表）</button></div>
+<div class="msg" id="dmsg"></div>
+<p class="hint">押すたびに、まだ出ていない条件の中から、1つがランダムに選ばれます。試行番号は、全部の条件が1回ずつ終わるまで変わりません。全部終わると、くじは引けなくなります。「次のセットへ」「前のセットへ」は、試行番号を切り替えるだけで、何も消えません（前のセットに戻って、途中から引くこともできます）。「リセット」は、いまの試行番号のくじだけを消して、引き直せるようにします（誤タップを防ぐため、2回押します）。記録の表の数字は消えません。対応表は、Excel保存の3枚目のシートにも入ります。</p>
+</div>
+
+<div class="card">
+<h2>最大値を記録に入れる</h2>
+<div class="msg" id="tgt" style="font-weight:700;margin:0 0 4px"></div>
+<label for="csel">記録する条件（くじを引くと自動で入ります）</label>
+<select id="csel"></select>
+<div class="row"><button class="btn pri" id="put">この最大値を記録する</button><button class="btn pri" id="putd">余韻を記録する</button></div><label for="man">騒音計アプリの値を入れる（dB）</label>
+<input type="number" id="man" step="any" inputmode="decimal" placeholder="例：85.3">
+<div class="row"><button class="btn" id="putm">入れた値を記録する</button></div>
+<div class="msg" id="pmsg"></div>
+</div>
+
+<div class="card">
+<h2>Arduinoをつなぐ（PCのChrome／Edge）</h2>
+<div class="fres">
+<div><small>叩く強さ（FSR）</small><br><b id="sf">--</b></div>
+<div><small>机の振動</small><br><b id="sv">--</b></div>
+</div>
+<div class="row"><button class="btn pri" id="sbtn">Arduinoにつなぐ</button></div>
+<label class="chk"><input type="checkbox" id="sauto" checked>叩くたびに、上で選んだ条件へ自動で記録する</label>
+<label class="chk"><input type="checkbox" id="svib">振動センサーの値も記録する（センサーをつないだら）</label>
+<div class="msg" id="smsg"></div>
+<p class="hint">Arduinoに専用のプログラムを書き込み、USBでPCにつなぎます。Arduino IDEのシリアルモニターは閉じてください。iPhoneのブラウザでは、この機能は使えません。</p>
+</div>
+
+<div class="card">
+<h2>録音ファイルから測る</h2>
+<p class="hint" style="margin-top:0">マイクが使えないときはこちら。ボイスメモなどで台パンを録音し、そのファイルを選びます。叩く前に録音を始め、叩いたあとも数秒間は止めないでください。上で選んだ条件に記録されます。</p>
+<input type="file" id="file" accept="audio/*,video/*">
+<div class="fres" id="fres" hidden>
+<div><small>最大の音（dB）</small><br><b id="fpeak">--</b><div class="row"><button class="btn" id="fputp">記録する</button></div></div>
+<div><small>余韻（秒）</small><br><b id="fdec">--</b><div class="row"><button class="btn" id="fputd">記録する</button></div></div>
+</div>
+<div class="msg" id="fmsg"></div>
+<p class="hint">余韻は、最大の音から30dB下がるまでの時間です。</p>
+</div>
+
+<div class="card">
+<h2><span class="tag">毎回</span>叩いたあとのアンケート</h2>
+<label for="fm_hit" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
+<input type="text" id="fm_hit" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
+<div class="row"><button class="btn pri" id="fs_hit">ここに表示する</button><a id="fo_hit" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
+<div class="msg" id="fx_hit"></div>
+<div id="fb_hit" style="margin-top:8px"></div>
+<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
+</div>
+<div class="card">
+<details id="firstbox">
+<summary style="font-size:15px"><span class="tag one">最初に1回</span>叩く人の最初のアンケート</summary>
+<div style="margin-top:10px">
+<label for="fm_first" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
+<input type="text" id="fm_first" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
+<div class="row"><button class="btn pri" id="fs_first">ここに表示する</button><a id="fo_first" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
+<div class="msg" id="fx_first"></div>
+<div id="fb_first" style="margin-top:8px"></div>
+</div>
+</details>
+</div>
+<div id="setslot1"><div class="card" id="setcard">
+<details>
+<summary>測定の設定（補正値・測り方のコツ）</summary>
+<p class="hint">スマホは、叩く場所（聞く人の位置）から毎回同じ距離に置き、机の上ではなく別の台や三脚に置きます。手や服がマイクに触れないようにしてください。</p>
+<label for="off">補正値（dB）</label>
+<input type="number" id="off" value="90" step="1" inputmode="decimal">
+<p class="hint">画面の数字は、スマホのマイクから出した比較用の値で、正確なdBではありません。騒音計アプリと同時に測り、「アプリの値 − この画面の値」を補正値に足すと近づきます。条件どうしの比較なら、補正なしでも使えます。補正値は、この端末に残ります。</p>
+</details>
+</div></div>
+</section>
+
+<section id="p3" hidden>
+<div id="micslot3"></div>
+
+<div class="card">
+<h2>聞く人の位置のdBを記録する</h2>
+<div class="fres">
+<div><label for="ltrial" style="margin-top:0">試行番号</label><input type="number" id="ltrial" min="1" step="1" inputmode="numeric" value="1"></div>
+<div><label for="lno" style="margin-top:0">何回目</label><select id="lno"></select></div>
+</div>
+<div class="row"><button class="btn pri" id="lput">最大値と余韻を記録する</button></div>
+<div class="msg" id="lmsg"></div>
+<div class="scroll"><table style="min-width:360px"><thead><tr><th>試行</th><th>何回目</th><th>音の大きさ（dB）</th><th>余韻（秒）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+<p class="hint" id="lempty">まだ記録がありません。</p>
+<p class="hint">叩く人のスマホに出ている「いまの試行番号」と、そのセットの何回目かに合わせて、番号を入れます。記録すると、次の番号に自動で進み、最大値もリセットされます。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
+</div>
+
+<div class="card">
+<h2>聞く人のアンケート</h2>
+<label for="fm_listen" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
+<input type="text" id="fm_listen" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
+<div class="row"><button class="btn pri" id="fs_listen">ここに表示する</button><a id="fo_listen" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
+<div class="msg" id="fx_listen"></div>
+<div id="fb_listen" style="margin-top:8px"></div>
+<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
+</div>
+<div id="setslot3"></div>
+</section>
+
+
+<section id="p2" hidden>
+<div class="chips" id="chips"></div>
+<div class="card">
+<div class="scroll"><table>
+<thead><tr><th style="text-align:left">条件</th><th>1回目</th><th>2回目</th><th>3回目</th><th>4回目</th><th>5回目</th><th>平均</th><th></th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<div class="row"><button class="btn" id="add">条件を足す</button></div>
+</div>
+
+<div class="card">
+<h2 id="ctitle">平均のグラフ</h2>
+<div id="chart"></div>
+</div>
+
+<div class="card">
+<h2>保存と読み込み</h2>
+<div class="row" style="margin-top:0">
+<button class="btn pri" id="savex">Excelで保存（.xlsx）</button>
+<button class="btn" id="savej">バックアップ（.json）</button>
+<button class="btn" id="savec">CSVを保存</button>
+<button class="btn" id="csv">表をコピー（CSV）</button>
+</div>
+<label for="loadj">保存ファイルを読み込む（今の表の空欄に合体）</label>
+<input type="file" id="loadj" accept="application/json,.json">
+<div class="row"><button class="btn danger" id="clr">すべて消す</button></div>
+<div class="msg" id="rmsg"></div>
+<p class="hint">データはこの端末のブラウザにも残りますが、履歴を消すと消えることがあります。測定したら保存してください。Excelファイルは「記録」（1回ごとに1行）と「平均」の2枚のシートになります。ただしExcelファイルは読み込めないので、あとでアプリに戻したいときは「バックアップ（.json）」も作ってください。読み込みは、同じ条件名・同じ○回目どうしを合体し、すでに入っている数字は変えません。スマホで測った音と、PCで測った叩く強さを、1つの表にまとめるときに使えます。</p>
+</div>
+</section>
+
+</main>
+<script>
+(function(){
+var KEY="daipan_note_v1";
+var METRICS=[{n:"音の大きさ",u:"dB"},{n:"叩く強さ",u:"FSR値"},{n:"余韻の長さ",u:"秒"},{n:"机の振動",u:"センサー値"},{n:"体感",u:"1〜3"}];
+var S={conds:["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"],data:null,m:0,listen:[]};
+function blank(){return Array(5).fill("")}
+function init(){S.data=METRICS.map(function(){return S.conds.map(blank)})}
+init();
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.conds&&o.data&&o.data.length>=3&&o.data.length<=METRICS.length){S.conds=o.conds;S.data=o.data;while(S.data.length<METRICS.length)S.data.push(S.conds.map(blank));if(Array.isArray(o.listen))S.listen=o.listen.filter(function(l){return l&&typeof l.trial==="number"&&typeof l.no==="number"})}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,data:S.data,listen:S.listen}))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* tabs */
+function tab(n){
+  $("p1").hidden=n!==1;$("p2").hidden=n!==2;$("p3").hidden=n!==3;
+  $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);$("t3").setAttribute("aria-selected",n===3);
+  if(n!==2){var k=n===3?"3":"1";$("micslot"+k).appendChild($("miccard"));$("setslot"+k).appendChild($("setcard"))}
+  window.scrollTo(0,0);
+  if(n===2)drawAll();
+  if(n===3)renderListen();
+}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3)};
+
+/* microphone */
+var ctx=null,an=null,stream=null,buf=null,raf=0,peak=-Infinity,pT=0,refL=0,dMeas=false,dec=null;
+function off(){var v=parseFloat($("off").value);return isNaN(v)?0:v}
+try{var ov=localStorage.getItem("daipan_off_v1");if(ov!==null&&!isNaN(parseFloat(ov)))$("off").value=ov}catch(e){}
+$("off").addEventListener("input",function(){try{localStorage.setItem("daipan_off_v1",$("off").value)}catch(e){}});
+function setMsg(id,t,err){var e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")}
+function loop(){
+  an.getFloatTimeDomainData(buf);
+  var m=0,sq=0;for(var i=0;i<buf.length;i++){var a=Math.abs(buf[i]);if(a>m)m=a;sq+=buf[i]*buf[i]}
+  var db=(m>0?20*Math.log10(m):-120)+off();
+  var lv=(sq>0?10*Math.log10(sq/buf.length):-120)+off(),t=performance.now();
+  if(db>peak){peak=db;pT=t;refL=lv;dMeas=true;dec=null;$('ldec').textContent='測定中…'}
+  if(dMeas){
+    if(t-pT<100&&lv>refL)refL=lv;
+    if(lv<refL-30){dec=(t-pT)/1000;dMeas=false;$('ldec').textContent=dec.toFixed(2)}
+    else if(t-pT>8000){dMeas=false;$('ldec').textContent='–'}
+  }
+  $("now").textContent=db.toFixed(1);
+  $("peak").textContent=peak>-100?peak.toFixed(1):"--";
+  $("bar").style.width=Math.max(0,Math.min(1,(db-20)/80))*100+"%";
+  $("pk").style.left="calc("+Math.max(0,Math.min(1,(peak-20)/80))*100+"% - 3px)";
+  raf=requestAnimationFrame(loop);
+}
+async function start(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    var AC=window.AudioContext||window.webkitAudioContext;
+    ctx=new AC();await ctx.resume();
+    var src=ctx.createMediaStreamSource(stream);
+    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;
+    src.connect(an);buf=new Float32Array(an.fftSize);
+    $("start").textContent="マイクを止める";setMsg("mmsg","測定中です。");loop();
+  }catch(e){
+    setMsg("mmsg","マイクを使えませんでした。このページでは許可されない場合があります。下の「録音ファイルから測る」か「騒音計アプリの値を入れる」を使ってください。",true);
+  }
+}
+function stop(){
+  cancelAnimationFrame(raf);
+  if(stream)stream.getTracks().forEach(function(t){t.stop()});
+  if(ctx)ctx.close();
+  ctx=null;stream=null;
+  $("start").textContent="マイクを始める";setMsg("mmsg","止めました。");
+}
+$("start").onclick=function(){ctx?stop():start()};
+$("reset").onclick=function(){peak=-Infinity;dec=null;dMeas=false;$('ldec').textContent='--';$("peak").textContent="--";$("pk").style.left="0";setMsg("pmsg","")};
+
+/* put peak into table */
+function fillSel(){
+  var cur=$("csel").value;
+  $("csel").innerHTML=S.conds.map(function(c,i){return'<option value="'+i+'">'+esc(c)+"</option>"}).join("");
+  if(cur&&cur<S.conds.length)$("csel").value=cur;
+}
+function putVal(v){
+  var ci=+$("csel").value,row=S.data[0][ci],k=row.indexOf("");
+  if(k<0){setMsg("pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。記録タブで直せます。",true);return false}
+  row[k]=v.toFixed(1);save();
+  setMsg("pmsg","「"+S.conds[ci]+"」の"+(k+1)+"回目に "+v.toFixed(1)+" dB を記録しました。");
+  return true;
+}
+$("put").onclick=function(){
+  if(!(peak>-100)){setMsg("pmsg","最大値がまだありません。マイクを始めて、台パンしてください。",true);return}
+  putVal(peak);
+};
+$("putm").onclick=function(){
+  var v=parseFloat($("man").value);
+  if(isNaN(v)){setMsg("pmsg","数字を入れてください。",true);return}
+  if(putVal(v))$("man").value="";
+};
+
+$('putd').onclick=function(){
+  if(dec===null){setMsg('pmsg','余韻がまだ出ていません。台パンして、数秒そのまま静かにしてください。',true);return}
+  var ci=+$('csel').value,row=S.data[2][ci],k=row.indexOf('');
+  if(k<0){setMsg('pmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
+  row[k]=dec.toFixed(2);save();
+  setMsg('pmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に余韻 '+dec.toFixed(2)+' 秒を記録しました。');
+};
+
+/* recorded file analysis */
+var FA={p:null,d:null};
+function putFile(mi,val,label){
+  var ci=+$('csel').value,row=S.data[mi][ci],k=row.indexOf('');
+  if(k<0){setMsg('fmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
+  row[k]=val;save();
+  setMsg('fmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に'+label+' '+val+' を記録しました。');
+}
+$('file').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  setMsg('fmsg','読み込み中です…');$('fres').hidden=true;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  f.arrayBuffer().then(function(ab){
+    var c=new AC();
+    return new Promise(function(res,rej){c.decodeAudioData(ab,res,rej)}).then(function(b){c.close();return b});
+  }).then(function(buf){
+    var d=buf.getChannelData(0),sr=buf.sampleRate,m=0,mi=0,i;
+    for(i=0;i<d.length;i++){var a=Math.abs(d[i]);if(a>m){m=a;mi=i}}
+    if(!(m>0))throw new Error('silent');
+    var w=Math.max(1,Math.round(sr*0.01));
+    function rms(s){var e2=Math.min(d.length,s+w),t=0;for(var j=s;j<e2;j++)t+=d[j]*d[j];return Math.sqrt(t/Math.max(1,e2-s))}
+    var s0=Math.floor(mi/w)*w,ref=20*Math.log10(rms(s0)||1e-9),dec=null;
+    for(var p=s0;p<d.length;p+=w){var r=20*Math.log10(rms(p)||1e-9);if(r<ref-30){dec=(p-s0)/sr;break}}
+    FA.p=(20*Math.log10(m)+off()).toFixed(1);
+    FA.d=dec===null?null:dec.toFixed(2);
+    $('fpeak').textContent=FA.p;
+    $('fdec').textContent=FA.d===null?'–':FA.d;
+    $('fres').hidden=false;
+    setMsg('fmsg',FA.d===null?'最大の音は測れましたが、余韻は録音の終わりまでに30dB下がらず出せませんでした。叩いたあとも静かな時間を長めに録音してください。':'読み込みました。');
+  }).catch(function(){
+    setMsg('fmsg','このファイルは読み込めませんでした。ボイスメモなどの音声ファイルを選んでください。',true);
+  });
+  e.target.value='';
+};
+$('fputp').onclick=function(){if(FA.p!==null)putFile(0,FA.p,'音の大きさ')};
+$('fputd').onclick=function(){if(FA.d!==null)putFile(2,FA.d,'余韻の長さ')};
+
+/* record table */
+function avg(arr){var v=arr.map(parseFloat).filter(function(x){return!isNaN(x)});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
+function fmt(x){return x===null?"–":(Math.round(x*10)/10).toString()}
+function chips(){
+  $("chips").innerHTML=METRICS.map(function(m,i){return'<button data-m="'+i+'" aria-pressed="'+(i===S.m)+'">'+m.n+"（"+m.u+"）</button>"}).join("");
+}
+function table(){
+  $("tb").innerHTML=S.conds.map(function(c,i){
+    var cells=S.data[S.m][i].map(function(v,k){return'<td><input type="number" step="any" inputmode="decimal" data-c="'+i+'" data-k="'+k+'" value="'+esc(v)+'" aria-label="'+esc(c)+" "+(k+1)+'回目"></td>'}).join("");
+    return'<tr><td class="nm"><input type="text" data-n="'+i+'" value="'+esc(c)+'" aria-label="条件名"></td>'+cells+'<td class="avg" id="a'+i+'">'+fmt(avg(S.data[S.m][i]))+'</td><td class="x"><button data-d="'+i+'" aria-label="この条件を消す">×</button></td></tr>';
+  }).join("");
+}
+function chart(){
+  var M=METRICS[S.m],n=S.conds.length;
+  $("ctitle").textContent=M.n+"の平均（"+M.u+"）";
+  var av=S.conds.map(function(c,i){return avg(S.data[S.m][i])});
+  var mx=Math.max.apply(null,av.map(function(x){return x===null?0:x}));
+  if(!(mx>0)){$("chart").innerHTML='<p class="hint">数字を入れると、ここに棒グラフが出ます。</p>';return}
+  var W=340,H=200,L=10,B=34,T=22,pw=W-L*2,bw=Math.min(48,pw/n*.6),g=pw/n,top=mx*1.1,s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="条件ごとの平均の棒グラフ"><line x1="'+L+'" x2="'+(W-L)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+  av.forEach(function(x,i){
+    var cx=L+g*i+g/2;
+    if(x!==null){var h=(H-B-T)*x/top;s+='<rect x="'+(cx-bw/2)+'" y="'+(H-B-h)+'" width="'+bw+'" height="'+h+'" rx="3"/><text class="v" x="'+cx+'" y="'+(H-B-h-5)+'" text-anchor="middle">'+fmt(x)+"</text>"}
+    var nm=S.conds[i];if(nm.length>6)nm=nm.slice(0,6)+"…";
+    s+='<text x="'+cx+'" y="'+(H-B+14)+'" text-anchor="middle">'+esc(nm)+"</text>";
+  });
+  $("chart").innerHTML=s+"</svg>";
+}
+function drawAll(){chips();table();chart();fillSel();tgtView()}
+function calc(){
+  S.conds.forEach(function(c,i){var e=$("a"+i);if(e)e.textContent=fmt(avg(S.data[S.m][i]))});
+  chart();
+}
+$("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.m=+b.dataset.m;drawAll()};
+$("tb").addEventListener("input",function(e){
+  var t=e.target;
+  if(t.dataset.n!==undefined){S.conds[+t.dataset.n]=t.value}
+  else if(t.dataset.c!==undefined){S.data[S.m][+t.dataset.c][+t.dataset.k]=t.value}
+  save();calc();
+});
+$("tb").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-d]");if(!b)return;
+  if(S.conds.length<=1){setMsg("rmsg","条件は1つ以上必要です。",true);return}
+  var i=+b.dataset.d;S.conds.splice(i,1);S.data.forEach(function(d){d.splice(i,1)});save();drawAll();
+});
+$("add").onclick=function(){
+  if(S.conds.length>=8){setMsg("rmsg","条件は8つまでです。",true);return}
+  S.conds.push("条件"+(S.conds.length+1));S.data.forEach(function(d){d.push(blank())});save();drawAll();
+};
+
+/* listener tab */
+(function(){var h="";for(var i=1;i<=8;i++)h+='<option value="'+i+'">'+i+"回目</option>";$("lno").innerHTML=h})();
+function lsorted(){return S.listen.map(function(l,i){return{l:l,i:i}}).sort(function(a,b){return a.l.trial-b.l.trial||a.l.no-b.l.no})}
+function renderListen(){
+  $("ltb").innerHTML=lsorted().map(function(x){
+    return"<tr><td>"+x.l.trial+"</td><td>"+x.l.no+"</td><td>"+esc(x.l.db)+"</td><td>"+(x.l.dec===""?"–":esc(x.l.dec))+'</td><td class="x"><button data-ld="'+x.i+'" aria-label="この行を消す">×</button></td></tr>';
+  }).join("");
+  $("lempty").hidden=S.listen.length>0;
+}
+function lnextNo(){
+  var N=Math.min(8,Math.max(1,S.conds.length)),t=parseInt($("ltrial").value,10)||1,n=parseInt($("lno").value,10)||1;
+  n++;if(n>N){n=1;t++}
+  $("ltrial").value=t;$("lno").value=String(n);
+}
+(function(){
+  if(S.listen.length){var last=S.listen[S.listen.length-1];$("ltrial").value=last.trial;$("lno").value=String(Math.min(8,last.no));lnextNo()}
+})();
+$("lput").onclick=function(){
+  if(!(peak>-100)){setMsg("lmsg","最大値がまだありません。「マイクを始める」を押して、台パンを測ってください。",true);return}
+  if(dMeas){setMsg("lmsg","余韻を測っているところです。数秒待ってから、もう一度押してください。",true);return}
+  var t=parseInt($("ltrial").value,10),n=parseInt($("lno").value,10);
+  if(isNaN(t)||t<1||isNaN(n)||n<1){setMsg("lmsg","試行番号は1以上の数字を入れてください。",true);return}
+  var row={trial:t,no:n,db:peak.toFixed(1),dec:dec===null?"":dec.toFixed(2)};
+  var ex=-1;S.listen.forEach(function(l,i){if(l.trial===t&&l.no===n)ex=i});
+  if(ex>=0)S.listen[ex]=row;else S.listen.push(row);
+  save();renderListen();
+  setMsg("lmsg","試行"+t+"・"+n+"回目に "+row.db+" dB"+(row.dec===""?"":"、余韻 "+row.dec+" 秒")+" を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
+  lnextNo();
+  $("reset").onclick();
+};
+$("ltb").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-ld]");if(!b)return;
+  S.listen.splice(+b.dataset.ld,1);save();renderListen();setMsg("lmsg","1行消しました。");
+});
+renderListen();
+
+/* survey forms */
+var FK="daipan_forms_v1",FDEF={first:"https://docs.google.com/forms/d/1pW0PsB8qCeeQQ84L7G-J_kdeofMIAfV_idnOGAE269Q/viewform",hit:"https://docs.google.com/forms/d/1ZHDZ8d34IwKk1i5JHYaI92KezbRD9DQ1ro9L6xHoLHw/viewform",listen:"https://docs.google.com/forms/d/120lcoeJWtfFQ7_FW-Su9mb3lY_C6Xrw5btNdltUkWtE/viewform"},FM={first:FDEF.first,hit:FDEF.hit,listen:FDEF.listen};
+try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.first=String(fj.first||FM.first);FM.hit=String(fj.hit||FM.hit);FM.listen=String(fj.listen||FM.listen)}}catch(e){}
+function setupForm(k){
+  var inp=$("fm_"+k),box=$("fb_"+k),op=$("fo_"+k),btn=$("fs_"+k),open=false;
+  inp.value=FM[k];
+  function clean(){
+    var u=inp.value.trim();
+    if(!/^https:\/\//i.test(u))return"";
+    u=u.replace(/(docs\.google\.com\/forms\/d\/[^\/?#]+)\/edit(\?[^#]*)?(#.*)?$/i,"$1/viewform");
+    return u;
+  }
+  function view(){
+    var u=clean();
+    op.style.display=u?"inline-block":"none";if(u)op.href=u;
+    if(!open){box.innerHTML="";btn.textContent="ここに表示する";return}
+    if(!u){setMsg("fx_"+k,"https:// から始まるURLを貼ってください。",true);open=false;box.innerHTML="";btn.textContent="ここに表示する";return}
+    if(/\/\/forms\.gle\//i.test(u)){setMsg("fx_"+k,"短いURLは、ここに表示できません。「別のタブで開く」を使ってください。",true);open=false;box.innerHTML="";btn.textContent="ここに表示する";return}
+    var src=u;
+    if(/docs\.google\.com\/forms/i.test(src)&&!/embedded=true/.test(src))src+=(src.indexOf("?")<0?"?":"&")+"embedded=true";
+    setMsg("fx_"+k,"");
+    box.innerHTML='<iframe src="'+esc(src)+'" style="width:100%;height:760px;border:0;border-radius:8px;background:#fff" title="アンケート"></iframe>';
+    btn.textContent="表示を閉じる";
+  }
+  inp.onchange=function(){FM[k]=inp.value.trim();try{localStorage.setItem(FK,JSON.stringify(FM))}catch(e){}view()};
+  btn.onclick=function(){open=!open;view()};
+  view();
+}
+setupForm("first");setupForm("hit");setupForm("listen");
+
+/* condition draw */
+var DK="daipan_draw_v1";
+function dfresh(){return{ver:3,trial:1,sets:{}}}
+var D=dfresh();
+try{
+  var dr=localStorage.getItem(DK);
+  if(dr){
+    var dd=JSON.parse(dr);
+    if(dd&&dd.ver===3&&dd.trial>=1&&dd.sets&&typeof dd.sets==="object"){D=dd}
+    else if(dd&&dd.ver===2&&Array.isArray(dd.log)){
+      D=dfresh();D.trial=dd.trial>=1?dd.trial:1;
+      dd.log.forEach(function(l){var c=D.sets[l.trial]||(D.sets[l.trial]={pool:[],order:[]});c.order.push({no:l.no,name:l.name})});
+      Object.keys(D.sets).forEach(function(k){D.sets[k].order.sort(function(x,y){return x.no-y.no})});
+      if(D.sets[D.trial]&&Array.isArray(dd.pool))D.sets[D.trial].pool=dd.pool;
+    }
+  }
+}catch(e){}
+function dsave(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}}
+function cs(){return D.sets[D.trial]||{pool:[],order:[]}}
+function ensureSet(){if(!D.sets[D.trial])D.sets[D.trial]={pool:[],order:[]};return D.sets[D.trial]}
+function usedKeys(){return Object.keys(D.sets).map(Number).filter(function(k){return D.sets[k].order.length>0}).sort(function(a,b){return a-b})}
+function getLog(){
+  var out=[];
+  usedKeys().forEach(function(k){D.sets[k].order.forEach(function(o){out.push({trial:k,no:o.no,name:o.name})})});
+  return out;
+}
+function randIdx(n){
+  if(window.crypto&&crypto.getRandomValues){
+    var u=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;
+    do{crypto.getRandomValues(u)}while(u[0]>=lim);
+    return u[0]%n;
+  }
+  return Math.floor(Math.random()*n);
+}
+function curDraw(){var o=cs().order;return o.length?o[o.length-1]:null}
+function setDone(){var c=cs();return c.order.length>0&&c.pool.length===0}
+function selectCur(){
+  var cur=curDraw();if(!cur)return;
+  var i=S.conds.indexOf(cur.name);
+  if(i>=0){$("csel").value=String(i)}
+  else setMsg("dmsg","「"+cur.name+"」という条件が、いまの記録タブにありません。名前を変えた場合は、記録タブで確認してください。",true);
+}
+function drawView(){
+  var c=cs(),cur=curDraw(),done=setDone(),ks=usedKeys();
+  $("dtrial").textContent=D.trial;
+  $("dcond").textContent=cur?cur.name:"--";
+  $("dcount").textContent=c.order.length?((c.order.length)+" / "+(c.order.length+c.pool.length)+" 回目"+(done?"（全部終わりました）":"")):"この試行番号では、まだ引いていません";
+  $("dsets").textContent=ks.length?"くじを引いた試行番号："+ks.join("、"):"";
+  $("dlist").innerHTML=c.order.map(function(o,i){
+    var st=i===c.order.length-1?"font-weight:800;color:var(--acc)":"color:var(--sub)";
+    return'<li style="'+st+'">'+o.no+"回目："+esc(o.name)+"</li>";
+  }).join("");
+  $("ddraw").disabled=done;
+  $("dback").disabled=!ks.some(function(k){return k<D.trial});
+  $("dnext").disabled=!ks.some(function(k){return k>D.trial})&&!c.order.length;
+  if(document.activeElement!==$("dstart"))$("dstart").value=D.trial;
+  tgtView();
+}
+function tgtView(){
+  var e=$("tgt"),i=+$("csel").value,name=S.conds[i],cur=curDraw();
+  if(!name){e.textContent="";return}
+  if(cur){
+    if(cur.name===name){e.textContent="記録先：「"+name+"」（試行"+D.trial+"・"+cur.no+"回目のくじ）";e.className="msg";return}
+    e.textContent="記録先：「"+name+"」。くじで出たのは「"+cur.name+"」です。条件が違います。";e.className="msg err";return;
+  }
+  e.textContent="記録先：「"+name+"」（くじを引くと、自動で切り替わります）";e.className="msg";
+}
+$("csel").onchange=tgtView;
+$("ddraw").onclick=function(){
+  if(setDone()){setMsg("dmsg","このセットは終わりました。次に進むときは「次のセットへ」を押してください。",true);return}
+  var c=ensureSet();
+  if(!c.order.length)c.pool=S.conds.slice();
+  var name=c.pool.splice(randIdx(c.pool.length),1)[0];
+  var no=c.order.length+1;
+  c.order.push({no:no,name:name});
+  dsave();selectCur();drawView();
+  setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。"));
+};
+$("dprev").onclick=function(){
+  var c=cs();
+  if(!c.order.length){setMsg("dmsg","取り消すものがありません。",true);return}
+  var last=c.order.pop();
+  c.pool.push(last.name);
+  if(!c.order.length)delete D.sets[D.trial];
+  dsave();setMsg("dmsg",last.no+"回目を取り消しました。");
+  if(cs().order.length)selectCur();
+  drawView();
+};
+$("dnext").onclick=function(){
+  var later=usedKeys().filter(function(k){return k>D.trial});
+  if(later.length)D.trial=later[0];
+  else if(cs().order.length)D.trial=D.trial+1;
+  else{setMsg("dmsg","まだくじを引いていないので、進む先がありません。",true);return}
+  dsave();drawView();selectCur();
+  setMsg("dmsg","試行番号 "+D.trial+" に進みました。");
+};
+$("dback").onclick=function(){
+  var earlier=usedKeys().filter(function(k){return k<D.trial});
+  if(!earlier.length){setMsg("dmsg","前のセットはありません。",true);return}
+  D.trial=earlier[earlier.length-1];
+  dsave();drawView();selectCur();
+  setMsg("dmsg","試行番号 "+D.trial+" に戻りました。");
+};
+var drArmed=false,drTm=0;
+$("dreset").onclick=function(){
+  if(!cs().order.length){setMsg("dmsg","この試行番号では、まだくじを引いていません。",true);return}
+  if(!drArmed){
+    drArmed=true;$("dreset").textContent="もう一度押すと、試行"+D.trial+"のくじが消えます";
+    setMsg("dmsg","消えるのは、試行"+D.trial+"のくじと、その対応表の行です。記録の表の数字は消えません。",true);
+    drTm=setTimeout(function(){drArmed=false;$("dreset").textContent="リセット"},4000);return;
+  }
+  clearTimeout(drTm);drArmed=false;$("dreset").textContent="リセット";
+  delete D.sets[D.trial];dsave();drawView();
+  setMsg("dmsg","試行"+D.trial+"のくじを消しました。もう一度引けます。");
+};
+$("dstart").onchange=function(){
+  var v=parseInt($("dstart").value,10);
+  if(isNaN(v)||v<1){setMsg("dmsg","1以上の数字を入れてください。",true);drawView();return}
+  if(v===D.trial)return;
+  if(D.sets[v]&&D.sets[v].order.length){setMsg("dmsg","試行番号 "+v+" は、もう使っています。",true);drawView();return}
+  var c=D.sets[D.trial];
+  if(c&&c.order.length){D.sets[v]=c;delete D.sets[D.trial]}
+  D.trial=v;dsave();drawView();
+  setMsg("dmsg","試行番号を "+v+" にしました。");
+};
+$("dcopy").onclick=function(){
+  var L=getLog();
+  if(!L.length){setMsg("dmsg","対応表はまだありません。",true);return}
+  var text="試行番号,順番,条件\n"+L.map(function(l){return[l.trial,l.no,csvq(l.name)].join(",")}).join("\n");
+  function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);setMsg("dmsg",ok?"対応表をコピーしました。ExcelやメモにPasteできます。":"コピーできませんでした。",!ok)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){setMsg("dmsg","対応表をコピーしました。ExcelやメモにPasteできます。")},fb)}else fb();
+};
+var dcArmed=false,dcTm=0;
+$("dclr").onclick=function(){
+  if(!dcArmed){dcArmed=true;$("dclr").textContent="もう一度押すと全部消えます";dcTm=setTimeout(function(){dcArmed=false;$("dclr").textContent="すべて消す（くじと対応表）"},4000);return}
+  clearTimeout(dcTm);dcArmed=false;$("dclr").textContent="すべて消す（くじと対応表）";
+  D=dfresh();dsave();drawView();setMsg("dmsg","くじと対応表を消しました。試行番号は1に戻りました。");
+};
+drawView();
+
+/* csv and clear */
+function csvq(s){s=String(s);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csvText(){
+  var out=[];
+  METRICS.forEach(function(M,mi){
+    out.push(csvq(M.n+"（"+M.u+"）"));out.push("条件,1回目,2回目,3回目,4回目,5回目,平均");
+    S.conds.forEach(function(c,i){out.push([csvq(c)].concat(S.data[mi][i],[fmt(avg(S.data[mi][i]))]).join(","))});
+    out.push("");
+  });
+  if(S.listen.length){
+    out.push("聞く人の位置の音");out.push("試行番号,何回目,音の大きさ（dB）,余韻（秒）");
+    lsorted().forEach(function(x){out.push([x.l.trial,x.l.no,x.l.db,x.l.dec].join(","))});
+    out.push("");
+  }
+  var LG=getLog();
+  if(LG.length){
+    out.push("対応表");out.push("試行番号,順番,条件");
+    LG.forEach(function(l){out.push([l.trial,l.no,csvq(l.name)].join(","))});
+  }
+  return out.join("\n");
+}
+$("csv").onclick=function(){
+  var text=csvText();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);setMsg("rmsg",ok?"コピーしました。ExcelやメモにPasteできます。":"コピーできませんでした。",!ok)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){setMsg("rmsg","コピーしました。ExcelやメモにPasteできます。")},fallback)}else fallback();
+};
+var armed=false,tm=0;
+$("clr").onclick=function(){
+  if(!armed){armed=true;$("clr").textContent="もう一度押すと全部消えます";tm=setTimeout(function(){armed=false;$("clr").textContent="すべて消す"},4000);return}
+  clearTimeout(tm);armed=false;$("clr").textContent="すべて消す";
+  S.conds=["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"];init();S.listen=[];save();drawAll();renderListen();setMsg("rmsg","消しました。");
+};
+/* Arduino (Web Serial) */
+var port=null,reader=null,sbuf="",sclosing=false;
+function smsg(t,err){setMsg("smsg",t,err)}
+function putMetric(mi,v){
+  var ci=+$("csel").value,row=S.data[mi][ci],k=row.indexOf("");
+  if(k<0)return -1;
+  row[k]=String(v);save();return k;
+}
+function onHit(f,v){
+  $("sf").textContent=f;$("sv").textContent=v;
+  if(!$("sauto").checked){smsg("叩きを受け取りました（自動記録はオフです）。");return}
+  var name=S.conds[+$("csel").value],kf=putMetric(1,f);
+  if(kf<0){smsg("「"+name+"」の叩く強さは5回分うまっています。条件を変えるか、記録タブで直してください。",true);return}
+  var t="「"+name+"」の"+(kf+1)+"回目：叩く強さ "+f;
+  if($("svib").checked){var kv=putMetric(3,v);t+=kv<0?"（振動は5回分うまっていて記録できません）":"、振動 "+v}
+  smsg(t+" を記録しました。");
+}
+function handleLine(line){
+  var m=/^H,(\d+),(\d+)$/.exec(line);
+  if(m)onHit(+m[1],+m[2]);
+}
+async function readLoop(){
+  var td=new TextDecoder();
+  try{
+    while(port&&port.readable&&!sclosing){
+      reader=port.readable.getReader();
+      try{
+        for(;;){
+          var r=await reader.read();
+          if(r.done)break;
+          sbuf+=td.decode(r.value,{stream:true});
+          var i;
+          while((i=sbuf.indexOf("\n"))>=0){var ln=sbuf.slice(0,i).trim();sbuf=sbuf.slice(i+1);handleLine(ln)}
+        }
+      }finally{reader.releaseLock();reader=null}
+    }
+  }catch(e){if(!sclosing)smsg("Arduinoとの通信が途切れました。USBを確認して、つなぎ直してください。",true)}
+  try{if(port)await port.close()}catch(e){}
+  port=null;sclosing=false;$("sbtn").textContent="Arduinoにつなぐ";
+}
+$("sbtn").onclick=async function(){
+  if(port){sclosing=true;try{if(reader)await reader.cancel()}catch(e){}smsg("つなぐのをやめました。");return}
+  if(!("serial" in navigator)){smsg("このブラウザでは使えません。WindowsのChromeかEdgeで、このページを開いてください。",true);return}
+  try{
+    var p=await navigator.serial.requestPort();
+    await p.open({baudRate:115200});
+    port=p;sbuf="";sclosing=false;
+    $("sbtn").textContent="つなぐのをやめる";
+    smsg("つながりました。台パンすると数字が入ります。");
+    readLoop();
+  }catch(e){
+    smsg(e&&e.name==="NotFoundError"?"Arduinoが選ばれませんでした。もう一度押して、一覧から選んでください。":"つなげませんでした。Arduino IDEのシリアルモニターが開いていないか、ほかのアプリが使っていないか確認してください。",true);
+  }
+};
+
+/* save and load */
+function stamp(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())}
+function download(name,text,type){
+  var b=text instanceof Blob?text:new Blob([text],{type:type}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+$("savej").onclick=function(){
+  download("daipan_"+stamp()+".json",JSON.stringify({app:"daipan-note",ver:2,saved:new Date().toISOString(),metrics:METRICS.map(function(m){return m.n}),conds:S.conds,data:S.data,listen:S.listen}),"application/json");
+  setMsg("rmsg","保存ファイルを作りました。ダウンロード（ファイル）を確認してください。");
+};
+$("savec").onclick=function(){
+  download("daipan_"+stamp()+".csv","﻿"+csvText(),"text/csv");
+  setMsg("rmsg","CSVを作りました。Excelで開けます。");
+};
+/* xlsx (no library: minimal zip + xml) */
+var CRC=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+    var lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,data);
+    var ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),nm);
+    offset+=30+nm.length+sz;
+  });
+  var csz=0;central.forEach(function(c){csz+=c.length});
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,csz,true);end.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xesc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function xcell(r,c,v,style,forceText){
+  if(v===""||v===null||v===undefined)return"";
+  var ref=String.fromCharCode(65+c)+(r+1),s=style?' s="'+style+'"':"";
+  if(!forceText&&/^-?\d+(\.\d+)?$/.test(String(v)))return'<c r="'+ref+'"'+s+'><v>'+Number(v)+"</v></c>";
+  return'<c r="'+ref+'"'+s+' t="inlineStr"><is><t>'+xesc(v)+"</t></is></c>";
+}
+function xsheet(rows,widths,numFirst){
+  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+
+    widths.map(function(w,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+"</cols><sheetData>";
+  rows.forEach(function(row,r){x+='<row r="'+(r+1)+'">'+row.map(function(v,c){return xcell(r,c,v,r===0?1:0,c===0&&!numFirst)}).join("")+"</row>"});
+  return x+"</sheetData></worksheet>";
+}
+function xlsxBlob(){
+  var head=["条件","回"].concat(METRICS.map(function(m){return m.n+"（"+m.u+"）"}));
+  var rec=[head];
+  S.conds.forEach(function(c,i){
+    for(var k=0;k<5;k++){
+      var vals=METRICS.map(function(m,mi){return S.data[mi][i][k]});
+      if(vals.every(function(v){return v===""}))continue;
+      rec.push([c,k+1].concat(vals));
+    }
+  });
+  var av=[["条件"].concat(METRICS.map(function(m){return m.n+"の平均（"+m.u+"）"}))];
+  S.conds.forEach(function(c,i){
+    av.push([c].concat(METRICS.map(function(m,mi){var a=avg(S.data[mi][i]);return a===null?"":Math.round(a*100)/100})));
+  });
+  var NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var w1=[16,6].concat(METRICS.map(function(){return 20})),w2=[16].concat(METRICS.map(function(){return 24}));
+  return zipStore([
+    {name:"[Content_Types].xml",text:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:"_rels/.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",text:H+'<workbook '+NS+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="記録" sheetId="1" r:id="rId1"/><sheet name="平均" sheetId="2" r:id="rId2"/><sheet name="対応表" sheetId="3" r:id="rId4"/><sheet name="聞く人dB" sheetId="4" r:id="rId5"/></sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/></Relationships>'},
+    {name:"xl/styles.xml",text:H+'<styleSheet '+NS+'><fonts count="2"><font><sz val="11"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    {name:"xl/worksheets/sheet1.xml",text:xsheet(rec,w1)},
+    {name:"xl/worksheets/sheet2.xml",text:xsheet(av,w2)},
+    {name:"xl/worksheets/sheet3.xml",text:xsheet([["試行番号","順番","条件"]].concat(getLog().map(function(l){return[l.trial,l.no,l.name]})),[12,10,24],true)},
+    {name:"xl/worksheets/sheet4.xml",text:xsheet([["試行番号","何回目","音の大きさ（dB）","余韻（秒）"]].concat(lsorted().map(function(x){return[x.l.trial,x.l.no,x.l.db,x.l.dec]})),[12,10,20,14],true)}
+  ]);
+}
+$("savex").onclick=function(){
+  download("daipan_"+stamp()+".xlsx",xlsxBlob());
+  setMsg("rmsg","Excelファイルを作りました。ダウンロード（ファイル）を確認してください。");
+};
+
+function mergeIn(o){
+  if(!o||!Array.isArray(o.conds)||!Array.isArray(o.data))throw new Error("bad");
+  var added=0;
+  o.conds.forEach(function(name,i){
+    name=String(name);
+    var ci=S.conds.indexOf(name);
+    if(ci<0){
+      if(S.conds.length>=8)return;
+      S.conds.push(name);S.data.forEach(function(d){d.push(blank())});ci=S.conds.length-1;
+    }
+    for(var mi=0;mi<METRICS.length&&mi<o.data.length;mi++){
+      var src=o.data[mi]&&o.data[mi][i];if(!Array.isArray(src))continue;
+      var dst=S.data[mi][ci];
+      for(var k=0;k<5;k++){
+        if(dst[k]===""&&src[k]!==undefined&&src[k]!==null&&String(src[k])!==""){dst[k]=String(src[k]);added++}
+      }
+    }
+  });
+  if(Array.isArray(o.listen))o.listen.forEach(function(l){
+    if(!l||typeof l.trial!=="number"||typeof l.no!=="number")return;
+    if(S.listen.some(function(x){return x.trial===l.trial&&x.no===l.no}))return;
+    S.listen.push({trial:l.trial,no:l.no,db:String(l.db===undefined?"":l.db),dec:String(l.dec===undefined?"":l.dec)});added++;
+  });
+  save();drawAll();renderListen();
+  setMsg("rmsg",added+"個の数字を追加しました。すでに入っていた欄は変えていません。");
+}
+$("loadj").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){try{mergeIn(JSON.parse(fr.result))}catch(x){setMsg("rmsg","読み込めませんでした。このアプリで作った保存ファイル（.json）を選んでください。",true)}};
+  fr.readAsText(f);e.target.value="";
+};
+fillSel();selectCur();tgtView();
+})();
+</script>
+</body>
+</html>
