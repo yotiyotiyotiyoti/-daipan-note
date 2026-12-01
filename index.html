@@ -32,6 +32,8 @@ section[hidden]{display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button.btn,select,input{font:inherit;color:var(--ink)}
 button.btn{padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+h2 .tag{display:inline-block;background:var(--acc);color:var(--accT);border-radius:6px;padding:1px 9px;font-size:13px;margin-right:8px;font-weight:700}
+h2 .tag.one{background:var(--sub)}
 details>summary{cursor:pointer;font-weight:700;padding:2px 0}
 button.btn:disabled{opacity:.45;cursor:not-allowed}
 button.pri{background:var(--acc);color:var(--accT);border-color:var(--acc)}
@@ -147,21 +149,25 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </div>
 
 <div class="card">
-<h2>叩く人の最初のアンケート（実験の最初に1回）</h2>
-<label for="fm_first" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
-<input type="text" id="fm_first" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
-<div class="row"><button class="btn pri" id="fs_first">ここに表示する</button><a id="fo_first" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
-<div class="msg" id="fx_first"></div>
-<div id="fb_first" style="margin-top:8px"></div>
-<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
-</div>
-<div class="card">
-<h2>叩く人のアンケート（叩いたあと・毎回）</h2>
+<h2><span class="tag">毎回</span>叩いたあとのアンケート</h2>
 <label for="fm_hit" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
 <input type="text" id="fm_hit" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
 <div class="row"><button class="btn pri" id="fs_hit">ここに表示する</button><a id="fo_hit" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
 <div class="msg" id="fx_hit"></div>
 <div id="fb_hit" style="margin-top:8px"></div>
+<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
+</div>
+<div class="card">
+<details id="firstbox">
+<summary style="font-size:15px"><span class="tag one">最初に1回</span>叩く人の最初のアンケート</summary>
+<div style="margin-top:10px">
+<label for="fm_first" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
+<input type="text" id="fm_first" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
+<div class="row"><button class="btn pri" id="fs_first">ここに表示する</button><a id="fo_first" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
+<div class="msg" id="fx_first"></div>
+<div id="fb_first" style="margin-top:8px"></div>
+</div>
+</details>
 </div>
 <div id="setslot1"><div class="card" id="setcard">
 <details>
