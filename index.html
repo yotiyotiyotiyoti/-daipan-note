@@ -465,14 +465,15 @@ $("ltb").addEventListener("click",function(e){
 renderListen();
 
 /* survey forms */
-var FK="daipan_forms_v1",FM={first:"",hit:"",listen:""};
-try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.first=String(fj.first||"");FM.hit=String(fj.hit||"");FM.listen=String(fj.listen||"")}}catch(e){}
+var FK="daipan_forms_v1",FDEF={first:"https://docs.google.com/forms/d/1pW0PsB8qCeeQQ84L7G-J_kdeofMIAfV_idnOGAE269Q/viewform",hit:"https://docs.google.com/forms/d/1ZHDZ8d34IwKk1i5JHYaI92KezbRD9DQ1ro9L6xHoLHw/viewform",listen:"https://docs.google.com/forms/d/120lcoeJWtfFQ7_FW-Su9mb3lY_C6Xrw5btNdltUkWtE/viewform"},FM={first:FDEF.first,hit:FDEF.hit,listen:FDEF.listen};
+try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.first=String(fj.first||FM.first);FM.hit=String(fj.hit||FM.hit);FM.listen=String(fj.listen||FM.listen)}}catch(e){}
 function setupForm(k){
   var inp=$("fm_"+k),box=$("fb_"+k),op=$("fo_"+k),btn=$("fs_"+k),open=false;
   inp.value=FM[k];
   function clean(){
     var u=inp.value.trim();
     if(!/^https:\/\//i.test(u))return"";
+    u=u.replace(/(docs\.google\.com\/forms\/d\/[^\/?#]+)\/edit(\?[^#]*)?(#.*)?$/i,"$1/viewform");
     return u;
   }
   function view(){
