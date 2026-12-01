@@ -73,7 +73,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
-<button role="tab" id="t2" aria-selected="false">記録とグラフ</button>
+<button role="tab" id="t2" aria-selected="false">保存</button>
 </div>
 </div>
 <main>
@@ -147,13 +147,21 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </div>
 
 <div class="card">
-<h2>叩く人のアンケート</h2>
+<h2>叩く人の最初のアンケート（実験の最初に1回）</h2>
+<label for="fm_first" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
+<input type="text" id="fm_first" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
+<div class="row"><button class="btn pri" id="fs_first">ここに表示する</button><a id="fo_first" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
+<div class="msg" id="fx_first"></div>
+<div id="fb_first" style="margin-top:8px"></div>
+<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
+</div>
+<div class="card">
+<h2>叩く人のアンケート（叩いたあと・毎回）</h2>
 <label for="fm_hit" style="margin-top:0">アンケートのURL（1回貼ると、この端末に残ります）</label>
 <input type="text" id="fm_hit" placeholder="https://docs.google.com/forms/…/viewform" inputmode="url">
 <div class="row"><button class="btn pri" id="fs_hit">ここに表示する</button><a id="fo_hit" href="#" target="_blank" rel="noopener" style="display:none;padding:11px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none">別のタブで開く</a></div>
 <div class="msg" id="fx_hit"></div>
 <div id="fb_hit" style="margin-top:8px"></div>
-<p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
 </div>
 <div id="setslot1"><div class="card" id="setcard">
 <details>
@@ -196,20 +204,6 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 
 
 <section id="p2" hidden>
-<div class="chips" id="chips"></div>
-<div class="card">
-<div class="scroll"><table>
-<thead><tr><th style="text-align:left">条件</th><th>1回目</th><th>2回目</th><th>3回目</th><th>4回目</th><th>5回目</th><th>平均</th><th></th></tr></thead>
-<tbody id="tb"></tbody>
-</table></div>
-<div class="row"><button class="btn" id="add">条件を足す</button></div>
-</div>
-
-<div class="card">
-<h2 id="ctitle">平均のグラフ</h2>
-<div id="chart"></div>
-</div>
-
 <div class="card">
 <h2>保存と読み込み</h2>
 <div class="row" style="margin-top:0">
@@ -224,6 +218,25 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div class="msg" id="rmsg"></div>
 <p class="hint">データはこの端末のブラウザにも残りますが、履歴を消すと消えることがあります。測定したら保存してください。Excelファイルは「記録」（1回ごとに1行）と「平均」の2枚のシートになります。ただしExcelファイルは読み込めないので、あとでアプリに戻したいときは「バックアップ（.json）」も作ってください。読み込みは、同じ条件名・同じ○回目どうしを合体し、すでに入っている数字は変えません。スマホで測った音と、PCで測った叩く強さを、1つの表にまとめるときに使えます。</p>
 </div>
+
+<details id="tbl" class="card">
+<summary>記録の表とグラフ（確認・直す用）</summary>
+<div style="margin-top:12px">
+<div class="chips" id="chips"></div>
+<div class="card">
+<div class="scroll"><table>
+<thead><tr><th style="text-align:left">条件</th><th>1回目</th><th>2回目</th><th>3回目</th><th>4回目</th><th>5回目</th><th>平均</th><th></th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<div class="row"><button class="btn" id="add">条件を足す</button></div>
+</div>
+
+<div class="card">
+<h2 id="ctitle">平均のグラフ</h2>
+<div id="chart"></div>
+</div>
+</div>
+</details>
 </section>
 
 </main>
@@ -305,7 +318,7 @@ function fillSel(){
 }
 function putVal(v){
   var ci=+$("csel").value,row=S.data[0][ci],k=row.indexOf("");
-  if(k<0){setMsg("pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。記録タブで直せます。",true);return false}
+  if(k<0){setMsg("pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。保存タブ（記録の表）で直せます。",true);return false}
   row[k]=v.toFixed(1);save();
   setMsg("pmsg","「"+S.conds[ci]+"」の"+(k+1)+"回目に "+v.toFixed(1)+" dB を記録しました。");
   return true;
@@ -323,7 +336,7 @@ $("putm").onclick=function(){
 $('putd').onclick=function(){
   if(dec===null){setMsg('pmsg','余韻がまだ出ていません。台パンして、数秒そのまま静かにしてください。',true);return}
   var ci=+$('csel').value,row=S.data[2][ci],k=row.indexOf('');
-  if(k<0){setMsg('pmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
+  if(k<0){setMsg('pmsg','「'+S.conds[ci]+'」の5回分は埋まっています。保存タブ（記録の表）で直せます。',true);return}
   row[k]=dec.toFixed(2);save();
   setMsg('pmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に余韻 '+dec.toFixed(2)+' 秒を記録しました。');
 };
@@ -332,7 +345,7 @@ $('putd').onclick=function(){
 var FA={p:null,d:null};
 function putFile(mi,val,label){
   var ci=+$('csel').value,row=S.data[mi][ci],k=row.indexOf('');
-  if(k<0){setMsg('fmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
+  if(k<0){setMsg('fmsg','「'+S.conds[ci]+'」の5回分は埋まっています。保存タブ（記録の表）で直せます。',true);return}
   row[k]=val;save();
   setMsg('fmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に'+label+' '+val+' を記録しました。');
 }
@@ -451,8 +464,8 @@ $("ltb").addEventListener("click",function(e){
 renderListen();
 
 /* survey forms */
-var FK="daipan_forms_v1",FM={hit:"",listen:""};
-try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.hit=String(fj.hit||"");FM.listen=String(fj.listen||"")}}catch(e){}
+var FK="daipan_forms_v1",FM={first:"",hit:"",listen:""};
+try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.first=String(fj.first||"");FM.hit=String(fj.hit||"");FM.listen=String(fj.listen||"")}}catch(e){}
 function setupForm(k){
   var inp=$("fm_"+k),box=$("fb_"+k),op=$("fo_"+k),btn=$("fs_"+k),open=false;
   inp.value=FM[k];
@@ -477,7 +490,7 @@ function setupForm(k){
   btn.onclick=function(){open=!open;view()};
   view();
 }
-setupForm("hit");setupForm("listen");
+setupForm("first");setupForm("hit");setupForm("listen");
 
 /* condition draw */
 var DK="daipan_draw_v1";
@@ -519,7 +532,7 @@ function selectCur(){
   var cur=curDraw();if(!cur)return;
   var i=S.conds.indexOf(cur.name);
   if(i>=0){$("csel").value=String(i)}
-  else setMsg("dmsg","「"+cur.name+"」という条件が、いまの記録タブにありません。名前を変えた場合は、記録タブで確認してください。",true);
+  else setMsg("dmsg","「"+cur.name+"」という条件が、いまの保存タブ（記録の表）にありません。名前を変えた場合は、保存タブ（記録の表）で確認してください。",true);
 }
 function drawView(){
   var c=cs(),cur=curDraw(),done=setDone(),ks=usedKeys();
@@ -663,7 +676,7 @@ function onHit(f,v){
   $("sf").textContent=f;$("sv").textContent=v;
   if(!$("sauto").checked){smsg("叩きを受け取りました（自動記録はオフです）。");return}
   var name=S.conds[+$("csel").value],kf=putMetric(1,f);
-  if(kf<0){smsg("「"+name+"」の叩く強さは5回分うまっています。条件を変えるか、記録タブで直してください。",true);return}
+  if(kf<0){smsg("「"+name+"」の叩く強さは5回分うまっています。条件を変えるか、保存タブ（記録の表）で直してください。",true);return}
   var t="「"+name+"」の"+(kf+1)+"回目：叩く強さ "+f;
   if($("svib").checked){var kv=putMetric(3,v);t+=kv<0?"（振動は5回分うまっていて記録できません）":"、振動 "+v}
   smsg(t+" を記録しました。");
