@@ -71,7 +71,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2f-実験番号・参加者ID</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2g-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -121,9 +121,12 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div class="msg" id="tgt" style="font-weight:700;margin:0 0 4px"></div>
 <label for="csel">記録する条件（くじを引くと自動で入ります）</label>
 <select id="csel"></select>
-<div class="row"><button class="btn pri" id="put">この最大値を記録する</button><button class="btn pri" id="putd">余韻を記録する</button></div><label for="man">騒音計アプリの値を入れる（dB）</label>
+<div class="row"><button class="btn pri" id="put">最大値と余韻を記録する</button></div>
+<details style="margin-top:12px"><summary>別の騒音計アプリの値を、手で入れるとき</summary>
+<label for="man">騒音計アプリの値を入れる（dB）</label>
 <input type="number" id="man" step="any" inputmode="decimal" placeholder="例：85.3">
 <div class="row"><button class="btn" id="putm">入れた値を記録する</button></div>
+</details>
 <div class="msg" id="pmsg"></div>
 </div>
 
@@ -225,7 +228,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <thead><tr><th style="text-align:left">条件</th><th>1回目</th><th>2回目</th><th>3回目</th><th>4回目</th><th>5回目</th><th>平均</th><th></th></tr></thead>
 <tbody id="tb"></tbody>
 </table></div>
-<div class="row"><button class="btn" id="add">条件を足す</button></div>
+<div class="row"><button class="btn" id="add">条件を足す</button><button class="btn danger" id="clrv">表の値をすべて消す（条件名は残す）</button></div>
 </div>
 
 <div class="card">
@@ -243,7 +246,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </div>
 <label for="loadj">保存ファイルを読み込む（今の表の空欄に合体）</label>
 <input type="file" id="loadj" accept="application/json,.json">
-<div class="row"><button class="btn danger" id="clr">すべて消す</button></div>
+<div class="row"><button class="btn danger" id="clr">すべて消す（表と聞く人の記録）</button></div>
 <div class="msg" id="rmsg"></div>
 <p class="hint">データはこの端末のブラウザにも残りますが、履歴を消すと消えることがあります。測定したら保存してください。Excelファイルは「記録」（1回ごとに1行）と「平均」の2枚のシートになります。ただしExcelファイルは読み込めないので、あとでアプリに戻したいときは「バックアップ（.json）」も作ってください。読み込みは、同じ条件名・同じ○回目どうしを合体し、すでに入っている数字は変えません。スマホで測った音と、PCで測った叩く強さを、1つの表にまとめるときに使えます。</p>
 </div>
@@ -355,7 +358,18 @@ function putVal(v){
 }
 $("put").onclick=function(){
   if(!(peak>-100)){setMsg("pmsg","最大値がまだありません。マイクを始めて、台パンしてください。",true);return}
-  putVal(peak);
+  if(dMeas){setMsg("pmsg","余韻を測っているところです。数秒待ってから、もう一度押してください。",true);return}
+  var ci=+$("csel").value,name=S.conds[ci],kd=slotFor(0,ci);
+  if(kd<0){setMsg("pmsg","「"+name+"」の5回分は埋まっています。記録タブで直せます。",true);return}
+  S.data[0][ci][kd]=peak.toFixed(1);markSlot(ci,kd);
+  var t="「"+name+"」の"+(kd+1)+"回目に "+peak.toFixed(1)+" dB";
+  if(dec!==null){
+    var kc=slotFor(2,ci);
+    if(kc<0)t+="（余韻は5回分うまっていて記録できません）";
+    else{S.data[2][ci][kc]=dec.toFixed(2);markSlot(ci,kc);t+="、余韻 "+dec.toFixed(2)+" 秒"}
+  }else t+="（余韻は測れていないので、dB だけです）";
+  save();
+  setMsg("pmsg",t+" を記録しました。");
 };
 $("putm").onclick=function(){
   var v=parseFloat($("man").value);
@@ -363,13 +377,6 @@ $("putm").onclick=function(){
   if(putVal(v))$("man").value="";
 };
 
-$('putd').onclick=function(){
-  if(dec===null){setMsg('pmsg','余韻がまだ出ていません。台パンして、数秒そのまま静かにしてください。',true);return}
-  var ci=+$('csel').value,row=S.data[2][ci],k=slotFor(2,ci);
-  if(k<0){setMsg('pmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
-  row[k]=dec.toFixed(2);markSlot(ci,k);save();
-  setMsg('pmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に余韻 '+dec.toFixed(2)+' 秒を記録しました。');
-};
 
 /* recorded file analysis */
 var FA={p:null,d:null};
@@ -727,9 +734,15 @@ $("csv").onclick=function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){setMsg("rmsg","コピーしました。ExcelやメモにPasteできます。")},fallback)}else fallback();
 };
 var armed=false,tm=0;
+var vArmed=false,vTm=0;
+$("clrv").onclick=function(){
+  if(!vArmed){vArmed=true;$("clrv").textContent="もう一度押すと、表の値が全部消えます";setMsg("rmsg","消える前に、Excelで保存してください。条件名と、聞く人の記録は残ります。",true);vTm=setTimeout(function(){vArmed=false;$("clrv").textContent="表の値をすべて消す（条件名は残す）"},4000);return}
+  clearTimeout(vTm);vArmed=false;$("clrv").textContent="表の値をすべて消す（条件名は残す）";
+  init();save();drawAll();setMsg("rmsg","表の値を全部消しました。条件名と、聞く人の記録、くじの対応表は、残っています。");
+};
 $("clr").onclick=function(){
-  if(!armed){armed=true;$("clr").textContent="もう一度押すと全部消えます";tm=setTimeout(function(){armed=false;$("clr").textContent="すべて消す"},4000);return}
-  clearTimeout(tm);armed=false;$("clr").textContent="すべて消す";
+  if(!armed){armed=true;$("clr").textContent="もう一度押すと全部消えます";tm=setTimeout(function(){armed=false;$("clr").textContent="すべて消す（表と聞く人の記録）"},4000);return}
+  clearTimeout(tm);armed=false;$("clr").textContent="すべて消す（表と聞く人の記録）";
   S.conds=["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"];init();S.listen=[];save();drawAll();renderListen();setMsg("rmsg","消しました。");
 };
 /* Arduino (Web Serial) */
