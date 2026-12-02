@@ -71,7 +71,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2e-実験番号・参加者ID</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2f-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -254,12 +254,31 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 (function(){
 var KEY="daipan_note_v1";
 var METRICS=[{n:"音の大きさ",u:"dB"},{n:"叩く強さ",u:"FSR値"},{n:"余韻の長さ",u:"秒"},{n:"机の振動",u:"センサー値"},{n:"体感",u:"1〜3"}];
-var S={conds:["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"],data:null,m:0,listen:[]};
+var S={conds:["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"],data:null,m:0,listen:[],meta:[]};
 function blank(){return Array(5).fill("")}
-function init(){S.data=METRICS.map(function(){return S.conds.map(blank)})}
+function blankMeta(){return Array(5).fill(null)}
+function fixMeta(){
+  if(!Array.isArray(S.meta))S.meta=[];
+  while(S.meta.length<S.conds.length)S.meta.push(blankMeta());
+  S.meta.length=S.conds.length;
+  S.meta=S.meta.map(function(a){return Array.isArray(a)&&a.length===5?a:blankMeta()});
+}
+function curPid(){try{return(cs().pid)||""}catch(e){return""}}
+function slotFor(mi,ci){
+  fixMeta();
+  var row=S.data[mi][ci],T=D.trial,k;
+  for(k=0;k<row.length;k++){var m=S.meta[ci][k];if(row[k]===""&&m&&m.t===T)return k}
+  for(k=0;k<row.length;k++){if(row[k]===""&&!S.meta[ci][k])return k}
+  return -1;
+}
+function markSlot(ci,k){
+  fixMeta();var m=S.meta[ci][k],P=curPid();
+  if(!m)S.meta[ci][k]={t:D.trial,p:P};else if(!m.p&&P)m.p=P;
+}
+function init(){S.data=METRICS.map(function(){return S.conds.map(blank)});S.meta=S.conds.map(blankMeta)}
 init();
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.conds&&o.data&&o.data.length>=3&&o.data.length<=METRICS.length){S.conds=o.conds;S.data=o.data;while(S.data.length<METRICS.length)S.data.push(S.conds.map(blank));if(Array.isArray(o.listen))S.listen=o.listen.filter(function(l){return l&&typeof l.trial==="number"&&typeof l.no==="number"})}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,data:S.data,listen:S.listen}))}catch(e){}}
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.conds&&o.data&&o.data.length>=3&&o.data.length<=METRICS.length){S.conds=o.conds;S.data=o.data;S.meta=Array.isArray(o.meta)?o.meta:[];while(S.data.length<METRICS.length)S.data.push(S.conds.map(blank));if(Array.isArray(o.listen))S.listen=o.listen.filter(function(l){return l&&typeof l.trial==="number"&&typeof l.no==="number"})}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,data:S.data,listen:S.listen,meta:S.meta}))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
@@ -328,9 +347,9 @@ function fillSel(){
   if(cur&&cur<S.conds.length)$("csel").value=cur;
 }
 function putVal(v){
-  var ci=+$("csel").value,row=S.data[0][ci],k=row.indexOf("");
+  var ci=+$("csel").value,row=S.data[0][ci],k=slotFor(0,ci);
   if(k<0){setMsg("pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。記録タブで直せます。",true);return false}
-  row[k]=v.toFixed(1);save();
+  row[k]=v.toFixed(1);markSlot(ci,k);save();
   setMsg("pmsg","「"+S.conds[ci]+"」の"+(k+1)+"回目に "+v.toFixed(1)+" dB を記録しました。");
   return true;
 }
@@ -346,18 +365,18 @@ $("putm").onclick=function(){
 
 $('putd').onclick=function(){
   if(dec===null){setMsg('pmsg','余韻がまだ出ていません。台パンして、数秒そのまま静かにしてください。',true);return}
-  var ci=+$('csel').value,row=S.data[2][ci],k=row.indexOf('');
+  var ci=+$('csel').value,row=S.data[2][ci],k=slotFor(2,ci);
   if(k<0){setMsg('pmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
-  row[k]=dec.toFixed(2);save();
+  row[k]=dec.toFixed(2);markSlot(ci,k);save();
   setMsg('pmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に余韻 '+dec.toFixed(2)+' 秒を記録しました。');
 };
 
 /* recorded file analysis */
 var FA={p:null,d:null};
 function putFile(mi,val,label){
-  var ci=+$('csel').value,row=S.data[mi][ci],k=row.indexOf('');
+  var ci=+$('csel').value,row=S.data[mi][ci],k=slotFor(mi,ci);
   if(k<0){setMsg('fmsg','「'+S.conds[ci]+'」の5回分は埋まっています。記録タブで直せます。',true);return}
-  row[k]=val;save();
+  row[k]=val;markSlot(ci,k);save();
   setMsg('fmsg','「'+S.conds[ci]+'」の'+(k+1)+'回目に'+label+' '+val+' を記録しました。');
 }
 $('file').onchange=function(e){
@@ -431,11 +450,11 @@ $("tb").addEventListener("input",function(e){
 $("tb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-d]");if(!b)return;
   if(S.conds.length<=1){setMsg("rmsg","条件は1つ以上必要です。",true);return}
-  var i=+b.dataset.d;S.conds.splice(i,1);S.data.forEach(function(d){d.splice(i,1)});save();drawAll();
+  var i=+b.dataset.d;S.conds.splice(i,1);S.data.forEach(function(d){d.splice(i,1)});fixMeta();S.meta.splice(i,1);save();drawAll();
 });
 $("add").onclick=function(){
   if(S.conds.length>=8){setMsg("rmsg","条件は8つまでです。",true);return}
-  S.conds.push("条件"+(S.conds.length+1));S.data.forEach(function(d){d.push(blank())});save();drawAll();
+  S.conds.push("条件"+(S.conds.length+1));S.data.forEach(function(d){d.push(blank())});fixMeta();save();drawAll();
 };
 
 /* listener tab */
@@ -717,9 +736,9 @@ $("clr").onclick=function(){
 var port=null,reader=null,sbuf="",sclosing=false;
 function smsg(t,err){setMsg("smsg",t,err)}
 function putMetric(mi,v){
-  var ci=+$("csel").value,row=S.data[mi][ci],k=row.indexOf("");
+  var ci=+$("csel").value,row=S.data[mi][ci],k=slotFor(mi,ci);
   if(k<0)return -1;
-  row[k]=String(v);save();return k;
+  row[k]=String(v);markSlot(ci,k);save();return k;
 }
 function onHit(f,v){
   $("sf").textContent=f;$("sv").textContent=v;
@@ -776,7 +795,7 @@ function download(name,text,type){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 $("savej").onclick=function(){
-  download("daipan_"+stamp()+".json",JSON.stringify({app:"daipan-note",ver:2,saved:new Date().toISOString(),metrics:METRICS.map(function(m){return m.n}),conds:S.conds,data:S.data,listen:S.listen}),"application/json");
+  download("daipan_"+stamp()+".json",JSON.stringify({app:"daipan-note",ver:2,saved:new Date().toISOString(),metrics:METRICS.map(function(m){return m.n}),conds:S.conds,data:S.data,listen:S.listen,meta:S.meta}),"application/json");
   setMsg("rmsg","保存ファイルを作りました。ダウンロード（ファイル）を確認してください。");
 };
 $("savec").onclick=function(){
@@ -819,13 +838,13 @@ function xsheet(rows,widths,numFirst){
   return x+"</sheetData></worksheet>";
 }
 function xlsxBlob(){
-  var head=["条件","回"].concat(METRICS.map(function(m){return m.n+"（"+m.u+"）"}));
+  var head=["条件","回","実験番号","参加者ID"].concat(METRICS.map(function(m){return m.n+"（"+m.u+"）"}));
   var rec=[head];
   S.conds.forEach(function(c,i){
     for(var k=0;k<5;k++){
       var vals=METRICS.map(function(m,mi){return S.data[mi][i][k]});
       if(vals.every(function(v){return v===""}))continue;
-      rec.push([c,k+1].concat(vals));
+      fixMeta();var mm=S.meta[i][k];rec.push([c,k+1,mm?mm.t:"",mm?mm.p:""].concat(vals));
     }
   });
   var av=[["条件"].concat(METRICS.map(function(m){return m.n+"の平均（"+m.u+"）"}))];
@@ -834,7 +853,7 @@ function xlsxBlob(){
   });
   var NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
   var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  var w1=[16,6].concat(METRICS.map(function(){return 20})),w2=[16].concat(METRICS.map(function(){return 24}));
+  var w1=[16,6,12,14].concat(METRICS.map(function(){return 20})),w2=[16].concat(METRICS.map(function(){return 24}));
   return zipStore([
     {name:"[Content_Types].xml",text:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:"_rels/.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
@@ -860,13 +879,13 @@ function mergeIn(o){
     var ci=S.conds.indexOf(name);
     if(ci<0){
       if(S.conds.length>=8)return;
-      S.conds.push(name);S.data.forEach(function(d){d.push(blank())});ci=S.conds.length-1;
+      S.conds.push(name);S.data.forEach(function(d){d.push(blank())});fixMeta();ci=S.conds.length-1;
     }
     for(var mi=0;mi<METRICS.length&&mi<o.data.length;mi++){
       var src=o.data[mi]&&o.data[mi][i];if(!Array.isArray(src))continue;
       var dst=S.data[mi][ci];
       for(var k=0;k<5;k++){
-        if(dst[k]===""&&src[k]!==undefined&&src[k]!==null&&String(src[k])!==""){dst[k]=String(src[k]);added++}
+        if(dst[k]===""&&src[k]!==undefined&&src[k]!==null&&String(src[k])!==""){dst[k]=String(src[k]);added++;fixMeta();var sm=Array.isArray(o.meta)&&o.meta[i]&&o.meta[i][k];if(sm&&!S.meta[ci][k])S.meta[ci][k]={t:sm.t,p:sm.p||""}}
       }
     }
   });
