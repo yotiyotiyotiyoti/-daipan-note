@@ -71,7 +71,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/1-23:30（フォームURL入り）</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2c-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -81,6 +81,12 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <main>
 
 <section id="p1">
+<div class="card">
+<div class="fres">
+<div><label for="dstart" style="margin-top:0">実験番号</label><input type="number" id="dstart" min="1" step="1" inputmode="numeric"></div>
+<div><label for="dpid" style="margin-top:0">参加者ID</label><input type="text" id="dpid" maxlength="12" inputmode="text" autocomplete="off" placeholder="例：101"></div>
+</div>
+</div>
 <div id="micslot1"><div class="card" id="miccard">
 <div class="peak"><div class="num" id="peak">--</div><div class="unit">dB（最大）</div></div>
 <div class="now">いまの音：<span id="now">--</span> dB</div>
@@ -96,20 +102,18 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 
 <div class="card">
 <h2>条件のくじ引き</h2>
-<div class="fres">
-<div><small>いまの試行番号</small><br><b id="dtrial">--</b></div>
+<div class="fres" style="grid-template-columns:1fr">
 <div><small>いまの条件</small><br><b id="dcond" style="font-size:19px">--</b></div>
 </div>
+<span id="dtrial" hidden></span>
 <div class="now" id="dcount" style="margin-top:10px"></div>
 <div class="now" id="dsets" style="margin-top:0"></div>
 <ol id="dlist" style="margin:6px 0 0;padding-left:24px"></ol>
 <div class="row"><button class="btn pri" id="ddraw">くじを引く</button><button class="btn" id="dprev">ひとつ取り消す</button></div>
 <div class="row"><button class="btn" id="dnext">次のセットへ</button><button class="btn" id="dback">前のセットへ</button><button class="btn danger" id="dreset">リセット</button></div>
-<label for="dstart">試行番号（直したいときは、数字を変えて、枠の外を押してください）</label>
-<input type="number" id="dstart" min="1" step="1" inputmode="numeric">
 <div class="row"><button class="btn" id="dcopy">対応表をコピー</button><button class="btn danger" id="dclr">すべて消す（くじと対応表）</button></div>
 <div class="msg" id="dmsg"></div>
-<p class="hint">押すたびに、まだ出ていない条件の中から、1つがランダムに選ばれます。試行番号は、全部の条件が1回ずつ終わるまで変わりません。全部終わると、くじは引けなくなります。「次のセットへ」「前のセットへ」は、試行番号を切り替えるだけで、何も消えません（前のセットに戻って、途中から引くこともできます）。「リセット」は、いまの試行番号のくじだけを消して、引き直せるようにします（誤タップを防ぐため、2回押します）。記録の表の数字は消えません。対応表は、Excel保存の3枚目のシートにも入ります。</p>
+<p class="hint">実験番号と参加者IDは、数字を変えて、枠の外を押すと決まります。参加者IDは、その実験番号の全部の回に付きます。押すたびに、まだ出ていない条件の中から、1つがランダムに選ばれます。実験番号は、全部の条件が1回ずつ終わるまで変わりません。全部終わると、くじは引けなくなります。「次のセットへ」「前のセットへ」は、実験番号を切り替えるだけで、何も消えません（前のセットに戻って、途中から引くこともできます）。「リセット」は、いまの実験番号のくじだけを消して、引き直せるようにします（誤タップを防ぐため、2回押します）。記録の表の数字は消えません。対応表は、Excel保存の3枚目のシートにも入ります。</p>
 </div>
 
 <div class="card">
@@ -181,19 +185,24 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </section>
 
 <section id="p3" hidden>
+<div class="card">
+<div class="fres">
+<div><label for="ltrial" style="margin-top:0">実験番号</label><input type="number" id="ltrial" min="1" step="1" inputmode="numeric" value="1"></div>
+<div><label for="lpid" style="margin-top:0">参加者ID</label><input type="text" id="lpid" maxlength="12" inputmode="text" autocomplete="off" placeholder="例：1"></div>
+</div>
+</div>
 <div id="micslot3"></div>
 
 <div class="card">
 <h2>聞く人の位置のdBを記録する</h2>
 <div class="fres">
-<div><label for="ltrial" style="margin-top:0">試行番号</label><input type="number" id="ltrial" min="1" step="1" inputmode="numeric" value="1"></div>
 <div><label for="lno" style="margin-top:0">何回目</label><select id="lno"></select></div>
 </div>
 <div class="row"><button class="btn pri" id="lput">最大値と余韻を記録する</button></div>
 <div class="msg" id="lmsg"></div>
-<div class="scroll"><table style="min-width:360px"><thead><tr><th>試行</th><th>何回目</th><th>音の大きさ（dB）</th><th>余韻（秒）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+<div class="scroll"><table style="min-width:360px"><thead><tr><th>実験</th><th>参加者ID</th><th>何回目</th><th>音の大きさ（dB）</th><th>余韻（秒）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
 <p class="hint" id="lempty">まだ記録がありません。</p>
-<p class="hint">叩く人のスマホに出ている「いまの試行番号」と、そのセットの何回目かに合わせて、番号を入れます。記録すると、次の番号に自動で進み、最大値もリセットされます。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
+<p class="hint">叩く人のスマホに出ている「いまの実験番号」と、そのセットの何回目かに合わせて、番号を入れます。参加者IDは、渡された番号です（毎回同じ）。記録すると、次の番号に自動で進み、最大値もリセットされます。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
 </div>
 
 <div class="card">
@@ -270,6 +279,7 @@ var ctx=null,an=null,stream=null,buf=null,raf=0,peak=-Infinity,pT=0,refL=0,dMeas
 function off(){var v=parseFloat($("off").value);return isNaN(v)?0:v}
 try{var ov=localStorage.getItem("daipan_off_v1");if(ov!==null&&!isNaN(parseFloat(ov)))$("off").value=ov}catch(e){}
 $("off").addEventListener("input",function(){try{localStorage.setItem("daipan_off_v1",$("off").value)}catch(e){}});
+function normId(v){return String(v||"").replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)}).replace(/\s+/g,"").slice(0,12)}
 function setMsg(id,t,err){var e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")}
 function loop(){
   an.getFloatTimeDomainData(buf);
@@ -429,11 +439,13 @@ $("add").onclick=function(){
 };
 
 /* listener tab */
+try{var lp=localStorage.getItem("daipan_lpid_v1");if(lp)$("lpid").value=lp}catch(e){}
+$("lpid").onchange=function(){var v=normId($("lpid").value);$("lpid").value=v;try{localStorage.setItem("daipan_lpid_v1",v)}catch(e){}};
 (function(){var h="";for(var i=1;i<=8;i++)h+='<option value="'+i+'">'+i+"回目</option>";$("lno").innerHTML=h})();
-function lsorted(){return S.listen.map(function(l,i){return{l:l,i:i}}).sort(function(a,b){return a.l.trial-b.l.trial||a.l.no-b.l.no})}
+function lsorted(){return S.listen.map(function(l,i){return{l:l,i:i}}).sort(function(a,b){return a.l.trial-b.l.trial||String(a.l.pid||"").localeCompare(String(b.l.pid||""),undefined,{numeric:true})||a.l.no-b.l.no})}
 function renderListen(){
   $("ltb").innerHTML=lsorted().map(function(x){
-    return"<tr><td>"+x.l.trial+"</td><td>"+x.l.no+"</td><td>"+esc(x.l.db)+"</td><td>"+(x.l.dec===""?"–":esc(x.l.dec))+'</td><td class="x"><button data-ld="'+x.i+'" aria-label="この行を消す">×</button></td></tr>';
+    return"<tr><td>"+x.l.trial+"</td><td>"+esc(x.l.pid||"–")+"</td><td>"+x.l.no+"</td><td>"+esc(x.l.db)+"</td><td>"+(x.l.dec===""?"–":esc(x.l.dec))+'</td><td class="x"><button data-ld="'+x.i+'" aria-label="この行を消す">×</button></td></tr>';
   }).join("");
   $("lempty").hidden=S.listen.length>0;
 }
@@ -448,13 +460,15 @@ function lnextNo(){
 $("lput").onclick=function(){
   if(!(peak>-100)){setMsg("lmsg","最大値がまだありません。「マイクを始める」を押して、台パンを測ってください。",true);return}
   if(dMeas){setMsg("lmsg","余韻を測っているところです。数秒待ってから、もう一度押してください。",true);return}
-  var t=parseInt($("ltrial").value,10),n=parseInt($("lno").value,10);
-  if(isNaN(t)||t<1||isNaN(n)||n<1){setMsg("lmsg","試行番号は1以上の数字を入れてください。",true);return}
-  var row={trial:t,no:n,db:peak.toFixed(1),dec:dec===null?"":dec.toFixed(2)};
-  var ex=-1;S.listen.forEach(function(l,i){if(l.trial===t&&l.no===n)ex=i});
+  var t=parseInt($("ltrial").value,10),n=parseInt($("lno").value,10),pid=normId($("lpid").value);
+  $("lpid").value=pid;try{localStorage.setItem("daipan_lpid_v1",pid)}catch(e){}
+  if(!pid){setMsg("lmsg","参加者IDを入れてください。",true);return}
+  if(isNaN(t)||t<1||isNaN(n)||n<1){setMsg("lmsg","実験番号は1以上の数字を入れてください。",true);return}
+  var row={trial:t,pid:pid,no:n,db:peak.toFixed(1),dec:dec===null?"":dec.toFixed(2)};
+  var ex=-1;S.listen.forEach(function(l,i){if(l.trial===t&&l.no===n&&(l.pid||"")===pid)ex=i});
   if(ex>=0)S.listen[ex]=row;else S.listen.push(row);
   save();renderListen();
-  setMsg("lmsg","試行"+t+"・"+n+"回目に "+row.db+" dB"+(row.dec===""?"":"、余韻 "+row.dec+" 秒")+" を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
+  setMsg("lmsg","実験"+t+"・ID "+pid+"・"+n+"回目に "+row.db+" dB"+(row.dec===""?"":"、余韻 "+row.dec+" 秒")+" を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
   lnextNo();
   $("reset").onclick();
 };
@@ -517,7 +531,7 @@ function ensureSet(){if(!D.sets[D.trial])D.sets[D.trial]={pool:[],order:[]};retu
 function usedKeys(){return Object.keys(D.sets).map(Number).filter(function(k){return D.sets[k].order.length>0}).sort(function(a,b){return a-b})}
 function getLog(){
   var out=[];
-  usedKeys().forEach(function(k){D.sets[k].order.forEach(function(o){out.push({trial:k,no:o.no,name:o.name})})});
+  usedKeys().forEach(function(k){D.sets[k].order.forEach(function(o){out.push({trial:k,pid:D.sets[k].pid||"",no:o.no,name:o.name})})});
   return out;
 }
 function randIdx(n){
@@ -539,9 +553,10 @@ function selectCur(){
 function drawView(){
   var c=cs(),cur=curDraw(),done=setDone(),ks=usedKeys();
   $("dtrial").textContent=D.trial;
+  $("dpid").value=c.pid||"";
   $("dcond").textContent=cur?cur.name:"--";
-  $("dcount").textContent=c.order.length?((c.order.length)+" / "+(c.order.length+c.pool.length)+" 回目"+(done?"（全部終わりました）":"")):"この試行番号では、まだ引いていません";
-  $("dsets").textContent=ks.length?"くじを引いた試行番号："+ks.join("、"):"";
+  $("dcount").textContent=c.order.length?((c.order.length)+" / "+(c.order.length+c.pool.length)+" 回目"+(done?"（全部終わりました）":"")):"この実験番号では、まだ引いていません";
+  $("dsets").textContent=ks.length?"くじを引いた実験番号："+ks.join("、"):"";
   $("dlist").innerHTML=c.order.map(function(o,i){
     var st=i===c.order.length-1?"font-weight:800;color:var(--acc)":"color:var(--sub)";
     return'<li style="'+st+'">'+o.no+"回目："+esc(o.name)+"</li>";
@@ -556,7 +571,7 @@ function tgtView(){
   var e=$("tgt"),i=+$("csel").value,name=S.conds[i],cur=curDraw();
   if(!name){e.textContent="";return}
   if(cur){
-    if(cur.name===name){e.textContent="記録先：「"+name+"」（試行"+D.trial+"・"+cur.no+"回目のくじ）";e.className="msg";return}
+    if(cur.name===name){e.textContent="記録先：「"+name+"」（実験"+D.trial+"・"+cur.no+"回目のくじ）";e.className="msg";return}
     e.textContent="記録先：「"+name+"」。くじで出たのは「"+cur.name+"」です。条件が違います。";e.className="msg err";return;
   }
   e.textContent="記録先：「"+name+"」（くじを引くと、自動で切り替わります）";e.className="msg";
@@ -565,12 +580,13 @@ $("csel").onchange=tgtView;
 $("ddraw").onclick=function(){
   if(setDone()){setMsg("dmsg","このセットは終わりました。次に進むときは「次のセットへ」を押してください。",true);return}
   var c=ensureSet();
+  var pv=normId($("dpid").value);if(pv)c.pid=pv;
   if(!c.order.length)c.pool=S.conds.slice();
   var name=c.pool.splice(randIdx(c.pool.length),1)[0];
   var no=c.order.length+1;
   c.order.push({no:no,name:name});
   dsave();selectCur();drawView();
-  setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。"));
+  setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。")+(c.pid?"":"（参加者IDが空です。対応表に入りません）"),!c.pid);
 };
 $("dprev").onclick=function(){
   var c=cs();
@@ -588,41 +604,42 @@ $("dnext").onclick=function(){
   else if(cs().order.length)D.trial=D.trial+1;
   else{setMsg("dmsg","まだくじを引いていないので、進む先がありません。",true);return}
   dsave();drawView();selectCur();
-  setMsg("dmsg","試行番号 "+D.trial+" に進みました。");
+  setMsg("dmsg","実験番号 "+D.trial+" に進みました。");
 };
 $("dback").onclick=function(){
   var earlier=usedKeys().filter(function(k){return k<D.trial});
   if(!earlier.length){setMsg("dmsg","前のセットはありません。",true);return}
   D.trial=earlier[earlier.length-1];
   dsave();drawView();selectCur();
-  setMsg("dmsg","試行番号 "+D.trial+" に戻りました。");
+  setMsg("dmsg","実験番号 "+D.trial+" に戻りました。");
 };
 var drArmed=false,drTm=0;
 $("dreset").onclick=function(){
-  if(!cs().order.length){setMsg("dmsg","この試行番号では、まだくじを引いていません。",true);return}
+  if(!cs().order.length){setMsg("dmsg","この実験番号では、まだくじを引いていません。",true);return}
   if(!drArmed){
-    drArmed=true;$("dreset").textContent="もう一度押すと、試行"+D.trial+"のくじが消えます";
-    setMsg("dmsg","消えるのは、試行"+D.trial+"のくじと、その対応表の行です。記録の表の数字は消えません。",true);
+    drArmed=true;$("dreset").textContent="もう一度押すと、実験"+D.trial+"のくじが消えます";
+    setMsg("dmsg","消えるのは、実験"+D.trial+"のくじと、その対応表の行です。記録の表の数字は消えません。",true);
     drTm=setTimeout(function(){drArmed=false;$("dreset").textContent="リセット"},4000);return;
   }
   clearTimeout(drTm);drArmed=false;$("dreset").textContent="リセット";
   delete D.sets[D.trial];dsave();drawView();
-  setMsg("dmsg","試行"+D.trial+"のくじを消しました。もう一度引けます。");
+  setMsg("dmsg","実験"+D.trial+"のくじを消しました。もう一度引けます。");
 };
+$("dpid").onchange=function(){var v=normId($("dpid").value);$("dpid").value=v;ensureSet().pid=v;dsave();setMsg("dmsg",v?"叩く人の参加者IDを "+v+" にしました。":"参加者IDを空にしました。")};
 $("dstart").onchange=function(){
   var v=parseInt($("dstart").value,10);
   if(isNaN(v)||v<1){setMsg("dmsg","1以上の数字を入れてください。",true);drawView();return}
   if(v===D.trial)return;
-  if(D.sets[v]&&D.sets[v].order.length){setMsg("dmsg","試行番号 "+v+" は、もう使っています。",true);drawView();return}
-  var c=D.sets[D.trial];
+  if(D.sets[v]&&D.sets[v].order.length){setMsg("dmsg","実験番号 "+v+" は、もう使っています。",true);drawView();return}
+  var c=D.sets[D.trial],oldPid=(c&&c.pid)||"";
   if(c&&c.order.length){D.sets[v]=c;delete D.sets[D.trial]}
-  D.trial=v;dsave();drawView();
-  setMsg("dmsg","試行番号を "+v+" にしました。");
+  D.trial=v;if(oldPid&&!(D.sets[v]&&D.sets[v].pid))ensureSet().pid=oldPid;dsave();drawView();
+  setMsg("dmsg","実験番号を "+v+" にしました。");
 };
 $("dcopy").onclick=function(){
   var L=getLog();
   if(!L.length){setMsg("dmsg","対応表はまだありません。",true);return}
-  var text="試行番号,順番,条件\n"+L.map(function(l){return[l.trial,l.no,csvq(l.name)].join(",")}).join("\n");
+  var text="実験番号,参加者ID,順番,条件\n"+L.map(function(l){return[l.trial,csvq(l.pid),l.no,csvq(l.name)].join(",")}).join("\n");
   function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);setMsg("dmsg",ok?"対応表をコピーしました。ExcelやメモにPasteできます。":"コピーできませんでした。",!ok)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){setMsg("dmsg","対応表をコピーしました。ExcelやメモにPasteできます。")},fb)}else fb();
 };
@@ -630,7 +647,7 @@ var dcArmed=false,dcTm=0;
 $("dclr").onclick=function(){
   if(!dcArmed){dcArmed=true;$("dclr").textContent="もう一度押すと全部消えます";dcTm=setTimeout(function(){dcArmed=false;$("dclr").textContent="すべて消す（くじと対応表）"},4000);return}
   clearTimeout(dcTm);dcArmed=false;$("dclr").textContent="すべて消す（くじと対応表）";
-  D=dfresh();dsave();drawView();setMsg("dmsg","くじと対応表を消しました。試行番号は1に戻りました。");
+  D=dfresh();dsave();drawView();setMsg("dmsg","くじと対応表を消しました。実験番号は1に戻りました。");
 };
 drawView();
 
@@ -644,14 +661,14 @@ function csvText(){
     out.push("");
   });
   if(S.listen.length){
-    out.push("聞く人の位置の音");out.push("試行番号,何回目,音の大きさ（dB）,余韻（秒）");
-    lsorted().forEach(function(x){out.push([x.l.trial,x.l.no,x.l.db,x.l.dec].join(","))});
+    out.push("聞く人の位置の音");out.push("実験番号,参加者ID,何回目,音の大きさ（dB）,余韻（秒）");
+    lsorted().forEach(function(x){out.push([x.l.trial,csvq(x.l.pid||""),x.l.no,x.l.db,x.l.dec].join(","))});
     out.push("");
   }
   var LG=getLog();
   if(LG.length){
-    out.push("対応表");out.push("試行番号,順番,条件");
-    LG.forEach(function(l){out.push([l.trial,l.no,csvq(l.name)].join(","))});
+    out.push("対応表");out.push("実験番号,参加者ID,順番,条件");
+    LG.forEach(function(l){out.push([l.trial,csvq(l.pid),l.no,csvq(l.name)].join(","))});
   }
   return out.join("\n");
 }
@@ -796,8 +813,8 @@ function xlsxBlob(){
     {name:"xl/styles.xml",text:H+'<styleSheet '+NS+'><fonts count="2"><font><sz val="11"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
     {name:"xl/worksheets/sheet1.xml",text:xsheet(rec,w1)},
     {name:"xl/worksheets/sheet2.xml",text:xsheet(av,w2)},
-    {name:"xl/worksheets/sheet3.xml",text:xsheet([["試行番号","順番","条件"]].concat(getLog().map(function(l){return[l.trial,l.no,l.name]})),[12,10,24],true)},
-    {name:"xl/worksheets/sheet4.xml",text:xsheet([["試行番号","何回目","音の大きさ（dB）","余韻（秒）"]].concat(lsorted().map(function(x){return[x.l.trial,x.l.no,x.l.db,x.l.dec]})),[12,10,20,14],true)}
+    {name:"xl/worksheets/sheet3.xml",text:xsheet([["実験番号","参加者ID（叩く人）","順番","条件"]].concat(getLog().map(function(l){return[l.trial,l.pid,l.no,l.name]})),[12,18,10,24],true)},
+    {name:"xl/worksheets/sheet4.xml",text:xsheet([["実験番号","参加者ID（聞く人）","何回目","音の大きさ（dB）","余韻（秒）"]].concat(lsorted().map(function(x){return[x.l.trial,x.l.pid||"",x.l.no,x.l.db,x.l.dec]})),[12,18,10,20,14],true)}
   ]);
 }
 $("savex").onclick=function(){
@@ -825,8 +842,9 @@ function mergeIn(o){
   });
   if(Array.isArray(o.listen))o.listen.forEach(function(l){
     if(!l||typeof l.trial!=="number"||typeof l.no!=="number")return;
-    if(S.listen.some(function(x){return x.trial===l.trial&&x.no===l.no}))return;
-    S.listen.push({trial:l.trial,no:l.no,db:String(l.db===undefined?"":l.db),dec:String(l.dec===undefined?"":l.dec)});added++;
+    var lp=String(l.pid===undefined?"":l.pid);
+    if(S.listen.some(function(x){return x.trial===l.trial&&x.no===l.no&&(x.pid||"")===lp}))return;
+    S.listen.push({trial:l.trial,pid:lp,no:l.no,db:String(l.db===undefined?"":l.db),dec:String(l.dec===undefined?"":l.dec)});added++;
   });
   save();drawAll();renderListen();
   setMsg("rmsg",added+"個の数字を追加しました。すでに入っていた欄は変えていません。");
