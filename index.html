@@ -82,7 +82,7 @@ details.more summary::-webkit-details-marker{display:none}
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2m-実験番号・参加者ID</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2n-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -672,7 +672,7 @@ $("ddraw").onclick=function(){
   var no=c.order.length+1;
   c.order.push({no:no,name:name});
   dsave();selectCur();drawView();
-  recIdle();setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。")+(c.pid?"":"（参加者IDが空です。対応表に入りません）"),!c.pid);
+  recIdle();$("reset").onclick();$("sf").textContent="--";$("sv").textContent="--";setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。")+(c.pid?"":"（参加者IDが空です。対応表に入りません）"),!c.pid);
 };
 $("dprev").onclick=function(){
   var c=cs();
