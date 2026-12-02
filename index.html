@@ -71,7 +71,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2d-実験番号・参加者ID</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2e-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -202,7 +202,7 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div class="msg" id="lmsg"></div>
 <div class="scroll"><table style="min-width:360px"><thead><tr><th>実験</th><th>参加者ID</th><th>何回目</th><th>音の大きさ（dB）</th><th>余韻（秒）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
 <p class="hint" id="lempty">まだ記録がありません。</p>
-<p class="hint">叩く人のスマホに出ている「いまの実験番号」と、そのセットの何回目かに合わせて、番号を入れます。参加者IDは、渡された番号です（毎回同じ）。記録すると、次の番号に自動で進み、最大値もリセットされます。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
+<p class="hint">叩く人のスマホに出ている「いまの実験番号」と、そのセットの何回目かに合わせて、番号を入れます。参加者IDは、渡された番号です（毎回同じ）。記録すると、次の番号に自動で進み、最大値もリセットされます。記録した数字は、下の聞く人のアンケートに、入った状態で出ます（事前入力リンクを貼ったとき）。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
 </div>
 
 <div class="card">
@@ -469,6 +469,8 @@ $("lput").onclick=function(){
   if(ex>=0)S.listen[ex]=row;else S.listen.push(row);
   save();renderListen();
   setMsg("lmsg","実験"+t+"・ID "+pid+"・"+n+"回目に "+row.db+" dB"+(row.dec===""?"":"、余韻 "+row.dec+" 秒")+" を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
+  LREC={trial:t,pid:pid,no:n,db:row.db,dec:row.dec};
+  FV.listen.show();
   lnextNo();
   $("reset").onclick();
 };
@@ -481,32 +483,59 @@ renderListen();
 /* survey forms */
 var FK="daipan_forms_v1",FDEF={first:"https://docs.google.com/forms/d/1pW0PsB8qCeeQQ84L7G-J_kdeofMIAfV_idnOGAE269Q/viewform",hit:"https://docs.google.com/forms/d/1ZHDZ8d34IwKk1i5JHYaI92KezbRD9DQ1ro9L6xHoLHw/viewform",listen:"https://docs.google.com/forms/d/120lcoeJWtfFQ7_FW-Su9mb3lY_C6Xrw5btNdltUkWtE/viewform"},FM={first:FDEF.first,hit:FDEF.hit,listen:FDEF.listen};
 try{var fj=JSON.parse(localStorage.getItem(FK)||"{}");if(fj&&typeof fj==="object"){FM.first=String(fj.first||FM.first);FM.hit=String(fj.hit||FM.hit);FM.listen=String(fj.listen||FM.listen)}}catch(e){}
+var FV={},LREC=null;
+function fctx(k){
+  try{
+    if(k==="listen")return LREC;
+    if(typeof D!=="object"||!D)return null;
+    var c=cs(),cur=curDraw();
+    return{trial:D.trial,pid:c.pid||"",no:cur?cur.no:"",db:"",dec:""};
+  }catch(e){return null}
+}
+function prefill(u,rec){
+  try{
+    var o=new URL(u);
+    if(!/(^|\.)docs\.google\.com$/i.test(o.hostname))return u;
+    var ps=o.searchParams,map=["11","22","33","44","55"],keys=["trial","pid","no","db","dec"],set=[],del=[];
+    ps.forEach(function(v,key){
+      if(key.indexOf("entry.")!==0)return;
+      var i=map.indexOf(v);if(i<0)return;
+      var val=rec?rec[keys[i]]:undefined;
+      if(val!==undefined&&val!==null&&String(val)!=="")set.push([key,String(val)]);else del.push(key);
+    });
+    set.forEach(function(p){ps.set(p[0],p[1])});
+    del.forEach(function(key){ps.delete(key)});
+    return o.toString();
+  }catch(e){return u}
+}
 function setupForm(k){
-  var inp=$("fm_"+k),box=$("fb_"+k),op=$("fo_"+k),btn=$("fs_"+k),open=false;
+  var inp=$("fm_"+k),box=$("fb_"+k),op=$("fo_"+k),btn=$("fs_"+k),open=false,last="";
   inp.value=FM[k];
   function clean(){
     var u=inp.value.trim();
     if(!/^https:\/\//i.test(u))return"";
+    u=prefill(u,fctx(k));
     u=u.replace(/(docs\.google\.com\/forms\/d\/[^\/?#]+)\/edit(\?[^#]*)?(#.*)?$/i,"$1/viewform");
     return u;
   }
   function view(){
     var u=clean();
     op.style.display=u?"inline-block":"none";if(u)op.href=u;
-    if(!open){box.innerHTML="";btn.textContent="ここに表示する";return}
+    if(!open){box.innerHTML="";last="";btn.textContent="ここに表示する";return}
     if(!u){setMsg("fx_"+k,"https:// から始まるURLを貼ってください。",true);open=false;box.innerHTML="";btn.textContent="ここに表示する";return}
     if(/\/\/forms\.gle\//i.test(u)){setMsg("fx_"+k,"短いURLは、ここに表示できません。「別のタブで開く」を使ってください。",true);open=false;box.innerHTML="";btn.textContent="ここに表示する";return}
     var src=u;
     if(/docs\.google\.com\/forms/i.test(src)&&!/embedded=true/.test(src))src+=(src.indexOf("?")<0?"?":"&")+"embedded=true";
     setMsg("fx_"+k,"");
-    box.innerHTML='<iframe src="'+esc(src)+'" style="width:100%;height:760px;border:0;border-radius:8px;background:#fff" title="アンケート"></iframe>';
+    if(src!==last){box.innerHTML='<iframe src="'+esc(src)+'" style="width:100%;height:760px;border:0;border-radius:8px;background:#fff" title="アンケート"></iframe>';last=src}
     btn.textContent="表示を閉じる";
   }
   inp.onchange=function(){FM[k]=inp.value.trim();try{localStorage.setItem(FK,JSON.stringify(FM))}catch(e){}view()};
   btn.onclick=function(){open=!open;view()};
   view();
+  return{view:view,show:function(){open=true;view()}};
 }
-setupForm("first");setupForm("hit");setupForm("listen");
+FV.first=setupForm("first");FV.hit=setupForm("hit");FV.listen=setupForm("listen");
 
 /* condition draw */
 var DK="daipan_draw_v1";
@@ -554,6 +583,7 @@ function drawView(){
   var c=cs(),cur=curDraw(),done=setDone(),ks=usedKeys();
   $("dtrial").textContent=D.trial;
   $("dpid").value=c.pid||"";
+  if(FV.hit){FV.first.view();FV.hit.view()}
   $("dcond").textContent=cur?cur.name:"--";
   $("dcount").textContent=c.order.length?((c.order.length)+" / "+(c.order.length+c.pool.length)+" 回目"+(done?"（全部終わりました）":"")):"この実験番号では、まだ引いていません";
   $("dsets").textContent=ks.length?"くじを引いた実験番号："+ks.join("、"):"";
