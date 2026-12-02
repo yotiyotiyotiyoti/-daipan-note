@@ -67,11 +67,22 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 .fres small{color:var(--sub)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:10px 0 0}
 .chk input{width:20px;height:20px;margin:0}
+details.more summary{cursor:pointer;padding:12px 0 4px;color:var(--sub);font-weight:700;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rc{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+.rc small{display:block;color:var(--sub)}
+.rc b{display:block;font-size:26px;line-height:1.3}
+.rc .st{display:block;font-size:13px;font-weight:700;color:var(--sub)}
+.rc.ok{border-color:var(--ok);background:rgba(27,122,75,.13)}
+.rc.ok .st,.rc.ok b{color:var(--ok)}
+.rc.ng{border-color:var(--peak);background:rgba(217,56,30,.13)}
+.rc.ng .st,.rc.ng b{color:var(--peak)}
 </style>
 </head>
 <body>
 <div class="top">
-<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2g-実験番号・参加者ID</small></h1>
+<h1>台パン測定ノート <small style="font-size:13px;font-weight:400;color:#666">版 12/2m-実験番号・参加者ID</small></h1>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">叩く人</button>
 <button role="tab" id="t3" aria-selected="false">聞く人</button>
@@ -87,18 +98,6 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div><label for="dpid" style="margin-top:0">参加者ID</label><input type="text" id="dpid" maxlength="12" inputmode="text" autocomplete="off" placeholder="例：1"></div>
 </div>
 </div>
-<div id="micslot1"><div class="card" id="miccard">
-<div class="peak"><div class="num" id="peak">--</div><div class="unit">dB（最大）</div></div>
-<div class="now">いまの音：<span id="now">--</span> dB</div>
-<div class="now">余韻（30dB下がるまで）：<span id="ldec">--</span> 秒</div>
-<div class="meter" aria-hidden="true"><i id="bar"></i><b id="pk"></b></div>
-<div class="row">
-<button class="btn pri" id="start">マイクを始める</button>
-<button class="btn" id="reset">最大値をリセット</button>
-</div>
-<div class="msg" id="mmsg"></div>
-<p class="hint">台パンの音は一瞬なので、叩いたあとも最大値が残ります。叩く前に「最大値をリセット」を押してください。</p>
-</div></div>
 
 <div class="card">
 <h2>条件のくじ引き</h2>
@@ -109,50 +108,18 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div class="now" id="dcount" style="margin-top:10px"></div>
 <div class="now" id="dsets" style="margin-top:0"></div>
 <ol id="dlist" style="margin:6px 0 0;padding-left:24px"></ol>
-<div class="row"><button class="btn pri" id="ddraw">くじを引く</button><button class="btn" id="dprev">ひとつ取り消す</button></div>
+<div class="row"><button class="btn pri" id="ddraw">くじを引く</button><button class="btn pri" id="put">最大値とFSR値を記録する</button></div>
+<div class="rec" aria-live="polite">
+<div class="rc" id="rc_db"><small>最大値（dB）</small><b>--</b><span class="st">まだ</span></div>
+<div class="rc" id="rc_f"><small>FSR値</small><b>--</b><span class="st">まだ</span></div>
+</div>
+<details class="more"><summary>＞ その他の操作（取り消し・セット移動・リセットなど）</summary>
+<div class="row"><button class="btn" id="dprev">ひとつ取り消す</button></div>
 <div class="row"><button class="btn" id="dnext">次のセットへ</button><button class="btn" id="dback">前のセットへ</button><button class="btn danger" id="dreset">リセット</button></div>
 <div class="row"><button class="btn" id="dcopy">対応表をコピー</button><button class="btn danger" id="dclr">すべて消す（くじと対応表）</button></div>
+</details>
 <div class="msg" id="dmsg"></div>
 <p class="hint">実験番号と参加者IDは、数字を変えて、枠の外を押すと決まります。参加者IDは、その実験番号の全部の回に付きます。押すたびに、まだ出ていない条件の中から、1つがランダムに選ばれます。実験番号は、全部の条件が1回ずつ終わるまで変わりません。全部終わると、くじは引けなくなります。「次のセットへ」「前のセットへ」は、実験番号を切り替えるだけで、何も消えません（前のセットに戻って、途中から引くこともできます）。「リセット」は、いまの実験番号のくじだけを消して、引き直せるようにします（誤タップを防ぐため、2回押します）。記録の表の数字は消えません。対応表は、Excel保存の3枚目のシートにも入ります。</p>
-</div>
-
-<div class="card">
-<h2>最大値を記録に入れる</h2>
-<div class="msg" id="tgt" style="font-weight:700;margin:0 0 4px"></div>
-<label for="csel">記録する条件（くじを引くと自動で入ります）</label>
-<select id="csel"></select>
-<div class="row"><button class="btn pri" id="put">最大値と余韻を記録する</button></div>
-<details style="margin-top:12px"><summary>別の騒音計アプリの値を、手で入れるとき</summary>
-<label for="man">騒音計アプリの値を入れる（dB）</label>
-<input type="number" id="man" step="any" inputmode="decimal" placeholder="例：85.3">
-<div class="row"><button class="btn" id="putm">入れた値を記録する</button></div>
-</details>
-<div class="msg" id="pmsg"></div>
-</div>
-
-<div class="card">
-<h2>Arduinoをつなぐ（PCのChrome／Edge）</h2>
-<div class="fres">
-<div><small>叩く強さ（FSR）</small><br><b id="sf">--</b></div>
-<div><small>机の振動</small><br><b id="sv">--</b></div>
-</div>
-<div class="row"><button class="btn pri" id="sbtn">Arduinoにつなぐ</button></div>
-<label class="chk"><input type="checkbox" id="sauto" checked>叩くたびに、上で選んだ条件へ自動で記録する</label>
-<label class="chk"><input type="checkbox" id="svib">振動センサーの値も記録する（センサーをつないだら）</label>
-<div class="msg" id="smsg"></div>
-<p class="hint">Arduinoに専用のプログラムを書き込み、USBでPCにつなぎます。Arduino IDEのシリアルモニターは閉じてください。iPhoneのブラウザでは、この機能は使えません。</p>
-</div>
-
-<div class="card">
-<h2>録音ファイルから測る</h2>
-<p class="hint" style="margin-top:0">マイクが使えないときはこちら。ボイスメモなどで台パンを録音し、そのファイルを選びます。叩く前に録音を始め、叩いたあとも数秒間は止めないでください。上で選んだ条件に記録されます。</p>
-<input type="file" id="file" accept="audio/*,video/*">
-<div class="fres" id="fres" hidden>
-<div><small>最大の音（dB）</small><br><b id="fpeak">--</b><div class="row"><button class="btn" id="fputp">記録する</button></div></div>
-<div><small>余韻（秒）</small><br><b id="fdec">--</b><div class="row"><button class="btn" id="fputd">記録する</button></div></div>
-</div>
-<div class="msg" id="fmsg"></div>
-<p class="hint">余韻は、最大の音から30dB下がるまでの時間です。</p>
 </div>
 
 <div class="card">
@@ -176,6 +143,57 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 </div>
 </details>
 </div>
+
+<div id="micslot1"><div class="card" id="miccard">
+<div class="peak"><div class="num" id="peak">--</div><div class="unit">dB（最大）</div></div>
+<div class="now">いまの音：<span id="now">--</span> dB</div>
+<div class="now" hidden>余韻（30dB下がるまで）：<span id="ldec">--</span> 秒</div>
+<div class="meter" aria-hidden="true"><i id="bar"></i><b id="pk"></b></div>
+<div class="row">
+<button class="btn pri" id="start">マイクを始める</button>
+<button class="btn" id="reset">最大値をリセット</button>
+</div>
+<div class="msg" id="mmsg"></div>
+<p class="hint">台パンの音は一瞬なので、叩いたあとも最大値が残ります。叩く前に「最大値をリセット」を押してください。</p>
+</div></div>
+
+<div class="card">
+<h2>記録する条件</h2>
+<div class="msg" id="tgt" style="font-weight:700;margin:0 0 4px"></div>
+<label for="csel">記録する条件（くじを引くと自動で入ります）</label>
+<select id="csel"></select>
+<details style="margin-top:12px"><summary>別の騒音計アプリの値を、手で入れるとき</summary>
+<label for="man">騒音計アプリの値を入れる（dB）</label>
+<input type="number" id="man" step="any" inputmode="decimal" placeholder="例：85.3">
+<div class="row"><button class="btn" id="putm">入れた値を記録する</button></div>
+</details>
+<div class="msg" id="pmsg"></div>
+</div>
+
+<div class="card">
+<h2>Arduinoをつなぐ（PCのChrome／Edge）</h2>
+<div class="fres">
+<div><small>叩く強さ（FSR）</small><br><b id="sf">--</b></div>
+<div><small>机の振動</small><br><b id="sv">--</b></div>
+</div>
+<div class="row"><button class="btn pri" id="sbtn">Arduinoにつなぐ</button></div>
+<label class="chk"><input type="checkbox" id="sauto">叩くたびに、上で選んだ条件へ自動で記録する（ふつうはオフ）</label>
+<label class="chk"><input type="checkbox" id="svib">振動センサーの値も記録する（センサーをつないだら）</label>
+<div class="msg" id="smsg"></div>
+<p class="hint">Arduinoに専用のプログラムを書き込み、USBでPCにつなぎます。Arduino IDEのシリアルモニターは閉じてください。iPhoneのブラウザでは、この機能は使えません。</p>
+</div>
+
+<div class="card">
+<h2>録音ファイルから測る</h2>
+<p class="hint" style="margin-top:0">マイクが使えないときはこちら。ボイスメモなどで台パンを録音し、そのファイルを選びます。叩く前に録音を始め、叩いたあとも数秒間は止めないでください。上で選んだ条件に記録されます。</p>
+<input type="file" id="file" accept="audio/*,video/*">
+<div class="fres" id="fres" hidden>
+<div><small>最大の音（dB）</small><br><b id="fpeak">--</b><div class="row"><button class="btn" id="fputp">記録する</button></div></div>
+<div hidden><small>余韻（秒）</small><br><b id="fdec">--</b><div class="row"><button class="btn" id="fputd">記録する</button></div></div>
+</div>
+<div class="msg" id="fmsg"></div>
+</div>
+
 <div id="setslot1"><div class="card" id="setcard">
 <details>
 <summary>測定の設定（補正値・測り方のコツ）</summary>
@@ -189,21 +207,18 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 
 <section id="p3" hidden>
 <div class="card">
+<h2>聞く人の位置のdBを記録する</h2>
 <div class="fres">
 <div><label for="ltrial" style="margin-top:0">実験番号</label><input type="number" id="ltrial" min="1" step="1" inputmode="numeric" value="1"></div>
 <div><label for="lpid" style="margin-top:0">参加者ID</label><input type="text" id="lpid" maxlength="12" inputmode="text" autocomplete="off" placeholder="例：1"></div>
-</div>
-</div>
-<div id="micslot3"></div>
-
-<div class="card">
-<h2>聞く人の位置のdBを記録する</h2>
-<div class="fres">
 <div><label for="lno" style="margin-top:0">何回目</label><select id="lno"></select></div>
 </div>
-<div class="row"><button class="btn pri" id="lput">最大値と余韻を記録する</button></div>
+<div class="row"><button class="btn pri" id="lput">最大値を記録する</button></div>
+<details class="more"><summary>＞ その他の操作（リセットなど）</summary>
+<div class="row"><button class="btn" id="lreset">最大値をリセット</button><button class="btn" id="lno1">何回目を1回目に戻す</button></div>
+</details>
 <div class="msg" id="lmsg"></div>
-<div class="scroll"><table style="min-width:360px"><thead><tr><th>実験</th><th>参加者ID</th><th>何回目</th><th>音の大きさ（dB）</th><th>余韻（秒）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+<div class="scroll"><table style="min-width:360px"><thead><tr><th>実験</th><th>参加者ID</th><th>何回目</th><th>音の大きさ（dB）</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
 <p class="hint" id="lempty">まだ記録がありません。</p>
 <p class="hint">叩く人のスマホに出ている「いまの実験番号」と、そのセットの何回目かに合わせて、番号を入れます。参加者IDは、渡された番号です（毎回同じ）。記録すると、次の番号に自動で進み、最大値もリセットされます。記録した数字は、下の聞く人のアンケートに、入った状態で出ます（事前入力リンクを貼ったとき）。この画面では、条件は分かりません。条件とは、叩く人のスマホの対応表を使って、Excelで結びつけます。</p>
 </div>
@@ -217,6 +232,8 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <div id="fb_listen" style="margin-top:8px"></div>
 <p class="hint">Googleフォームの「送信」→「リンク」で、「URLを短縮」のチェックを外して出るURL（docs.google.com/forms/…）を貼ると、ここに表示できます。短いURL（forms.gle）は、「別のタブで開く」で使ってください。</p>
 </div>
+<div id="micslot3"></div>
+
 <div id="setslot3"></div>
 </section>
 
@@ -256,6 +273,8 @@ input[type=file]{width:100%;padding:10px 0;font:inherit;color:var(--ink)}
 <script>
 (function(){
 var KEY="daipan_note_v1";
+var HIDE=[2];
+function vis(i){return HIDE.indexOf(i)<0}
 var METRICS=[{n:"音の大きさ",u:"dB"},{n:"叩く強さ",u:"FSR値"},{n:"余韻の長さ",u:"秒"},{n:"机の振動",u:"センサー値"},{n:"体感",u:"1〜3"}];
 var S={conds:["蓋なし・マットなし","蓋なし・マットあり","蓋あり・マットなし","蓋あり・マットあり"],data:null,m:0,listen:[],meta:[]};
 function blank(){return Array(5).fill("")}
@@ -349,27 +368,34 @@ function fillSel(){
   $("csel").innerHTML=S.conds.map(function(c,i){return'<option value="'+i+'">'+esc(c)+"</option>"}).join("");
   if(cur&&cur<S.conds.length)$("csel").value=cur;
 }
-function putVal(v){
+function putVal(v,mid){
   var ci=+$("csel").value,row=S.data[0][ci],k=slotFor(0,ci);
-  if(k<0){setMsg("pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。記録タブで直せます。",true);return false}
+  if(k<0){setMsg(mid||"pmsg","「"+S.conds[ci]+"」の5回分は埋まっています。記録タブで直せます。",true);return false}
   row[k]=v.toFixed(1);markSlot(ci,k);save();
-  setMsg("pmsg","「"+S.conds[ci]+"」の"+(k+1)+"回目に "+v.toFixed(1)+" dB を記録しました。");
+  setMsg(mid||"pmsg","「"+S.conds[ci]+"」の"+(k+1)+"回目に "+v.toFixed(1)+" dB を記録しました。");
   return true;
 }
+function recSet(id,state,val,txt){var e=$(id);e.className="rc"+(state?" "+state:"");e.querySelector("b").textContent=val;e.querySelector(".st").textContent=txt}
+function recIdle(){recSet("rc_db","","--","まだ");recSet("rc_f","","--","まだ")}
 $("put").onclick=function(){
-  if(!(peak>-100)){setMsg("pmsg","最大値がまだありません。マイクを始めて、台パンしてください。",true);return}
-  if(dMeas){setMsg("pmsg","余韻を測っているところです。数秒待ってから、もう一度押してください。",true);return}
+  if(!(peak>-100)){
+    recSet("rc_db","ng","--","測れていません");recSet("rc_f","ng","--","記録していません");
+    setMsg("dmsg","最大値がまだありません。マイクを始めて、台パンしてください。",true);return}
   var ci=+$("csel").value,name=S.conds[ci],kd=slotFor(0,ci);
-  if(kd<0){setMsg("pmsg","「"+name+"」の5回分は埋まっています。記録タブで直せます。",true);return}
+  if(kd<0){
+    recSet("rc_db","ng","--","5回分うまっています");recSet("rc_f","ng","--","記録していません");
+    setMsg("dmsg","「"+name+"」の5回分は埋まっています。記録タブで直せます。",true);return}
   S.data[0][ci][kd]=peak.toFixed(1);markSlot(ci,kd);
-  var t="「"+name+"」の"+(kd+1)+"回目に "+peak.toFixed(1)+" dB";
-  if(dec!==null){
-    var kc=slotFor(2,ci);
-    if(kc<0)t+="（余韻は5回分うまっていて記録できません）";
-    else{S.data[2][ci][kc]=dec.toFixed(2);markSlot(ci,kc);t+="、余韻 "+dec.toFixed(2)+" 秒"}
-  }else t+="（余韻は測れていないので、dB だけです）";
+  recSet("rc_db","ok",peak.toFixed(1)+" dB","記録しました");
+  var t="「"+name+"」の"+(kd+1)+"回目に "+peak.toFixed(1)+" dB",f=parseFloat($("sf").textContent);
+  if(isNaN(f))recSet("rc_f","ng","--","FSR値が出ていません");
+  else{
+    var kf=slotFor(1,ci);
+    if(kf<0)recSet("rc_f","ng","--","5回分うまっています");
+    else{S.data[1][ci][kf]=String(f);markSlot(ci,kf);t+="、叩く強さ "+f;recSet("rc_f","ok",String(f),"記録しました");$("sf").textContent="--";$("sv").textContent="--"}
+  }
   save();
-  setMsg("pmsg",t+" を記録しました。");
+  setMsg("dmsg",t+" を記録しました。");
 };
 $("putm").onclick=function(){
   var v=parseFloat($("man").value);
@@ -406,7 +432,7 @@ $('file').onchange=function(e){
     $('fpeak').textContent=FA.p;
     $('fdec').textContent=FA.d===null?'–':FA.d;
     $('fres').hidden=false;
-    setMsg('fmsg',FA.d===null?'最大の音は測れましたが、余韻は録音の終わりまでに30dB下がらず出せませんでした。叩いたあとも静かな時間を長めに録音してください。':'読み込みました。');
+    setMsg('fmsg','読み込みました。');
   }).catch(function(){
     setMsg('fmsg','このファイルは読み込めませんでした。ボイスメモなどの音声ファイルを選んでください。',true);
   });
@@ -419,7 +445,8 @@ $('fputd').onclick=function(){if(FA.d!==null)putFile(2,FA.d,'余韻の長さ')};
 function avg(arr){var v=arr.map(parseFloat).filter(function(x){return!isNaN(x)});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
 function fmt(x){return x===null?"–":(Math.round(x*10)/10).toString()}
 function chips(){
-  $("chips").innerHTML=METRICS.map(function(m,i){return'<button data-m="'+i+'" aria-pressed="'+(i===S.m)+'">'+m.n+"（"+m.u+"）</button>"}).join("");
+  if(!vis(S.m))S.m=0;
+  $("chips").innerHTML=METRICS.map(function(m,i){return vis(i)?'<button data-m="'+i+'" aria-pressed="'+(i===S.m)+'">'+m.n+"（"+m.u+"）</button>":""}).join("");
 }
 function table(){
   $("tb").innerHTML=S.conds.map(function(c,i){
@@ -471,7 +498,7 @@ $("lpid").onchange=function(){var v=normId($("lpid").value);$("lpid").value=v;tr
 function lsorted(){return S.listen.map(function(l,i){return{l:l,i:i}}).sort(function(a,b){return a.l.trial-b.l.trial||String(a.l.pid||"").localeCompare(String(b.l.pid||""),undefined,{numeric:true})||a.l.no-b.l.no})}
 function renderListen(){
   $("ltb").innerHTML=lsorted().map(function(x){
-    return"<tr><td>"+x.l.trial+"</td><td>"+esc(x.l.pid||"–")+"</td><td>"+x.l.no+"</td><td>"+esc(x.l.db)+"</td><td>"+(x.l.dec===""?"–":esc(x.l.dec))+'</td><td class="x"><button data-ld="'+x.i+'" aria-label="この行を消す">×</button></td></tr>';
+    return"<tr><td>"+x.l.trial+"</td><td>"+esc(x.l.pid||"–")+"</td><td>"+x.l.no+"</td><td>"+esc(x.l.db)+"</td>"+'<td class="x"><button data-ld="'+x.i+'" aria-label="この行を消す">×</button></td></tr>';
   }).join("");
   $("lempty").hidden=S.listen.length>0;
 }
@@ -485,21 +512,24 @@ function lnextNo(){
 })();
 $("lput").onclick=function(){
   if(!(peak>-100)){setMsg("lmsg","最大値がまだありません。「マイクを始める」を押して、台パンを測ってください。",true);return}
-  if(dMeas){setMsg("lmsg","余韻を測っているところです。数秒待ってから、もう一度押してください。",true);return}
   var t=parseInt($("ltrial").value,10),n=parseInt($("lno").value,10),pid=normId($("lpid").value);
   $("lpid").value=pid;try{localStorage.setItem("daipan_lpid_v1",pid)}catch(e){}
   if(!pid){setMsg("lmsg","参加者IDを入れてください。",true);return}
   if(isNaN(t)||t<1||isNaN(n)||n<1){setMsg("lmsg","実験番号は1以上の数字を入れてください。",true);return}
-  var row={trial:t,pid:pid,no:n,db:peak.toFixed(1),dec:dec===null?"":dec.toFixed(2)};
+  var row={trial:t,pid:pid,no:n,db:peak.toFixed(1),dec:""};
   var ex=-1;S.listen.forEach(function(l,i){if(l.trial===t&&l.no===n&&(l.pid||"")===pid)ex=i});
   if(ex>=0)S.listen[ex]=row;else S.listen.push(row);
   save();renderListen();
-  setMsg("lmsg","実験"+t+"・ID "+pid+"・"+n+"回目に "+row.db+" dB"+(row.dec===""?"":"、余韻 "+row.dec+" 秒")+" を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
+  setMsg("lmsg","実験"+t+"・ID "+pid+"・"+n+"回目に "+row.db+" dB を記録しました"+(ex>=0?"（前の記録を上書きしました）":"")+"。");
   LREC={trial:t,pid:pid,no:n,db:row.db,dec:row.dec};
   FV.listen.show();
-  lnextNo();
+  var t0=t,n0=n;lnextNo();
+  var t1=parseInt($("ltrial").value,10),n1=parseInt($("lno").value,10);
+  setMsg("lmsg",$("lmsg").textContent+(t1===t0?" 次は"+n1+"回目です。":" 全部の回が終わりました。次は実験"+t1+"の1回目です。"));
   $("reset").onclick();
 };
+$("lreset").onclick=function(){$("reset").onclick();setMsg("lmsg","最大値をリセットしました。")};
+$("lno1").onclick=function(){$("lno").value="1";setMsg("lmsg","何回目を1回目に戻しました。")};
 $("ltb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-ld]");if(!b)return;
   S.listen.splice(+b.dataset.ld,1);save();renderListen();setMsg("lmsg","1行消しました。");
@@ -642,7 +672,7 @@ $("ddraw").onclick=function(){
   var no=c.order.length+1;
   c.order.push({no:no,name:name});
   dsave();selectCur();drawView();
-  setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。")+(c.pid?"":"（参加者IDが空です。対応表に入りません）"),!c.pid);
+  recIdle();setMsg("dmsg",no+"回目：「"+name+"」です。"+(c.pool.length?"":"これで全部終わりです。")+(c.pid?"":"（参加者IDが空です。対応表に入りません）"),!c.pid);
 };
 $("dprev").onclick=function(){
   var c=cs();
@@ -712,13 +742,14 @@ function csvq(s){s=String(s);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"'
 function csvText(){
   var out=[];
   METRICS.forEach(function(M,mi){
+    if(!vis(mi))return;
     out.push(csvq(M.n+"（"+M.u+"）"));out.push("条件,1回目,2回目,3回目,4回目,5回目,平均");
     S.conds.forEach(function(c,i){out.push([csvq(c)].concat(S.data[mi][i],[fmt(avg(S.data[mi][i]))]).join(","))});
     out.push("");
   });
   if(S.listen.length){
-    out.push("聞く人の位置の音");out.push("実験番号,参加者ID,何回目,音の大きさ（dB）,余韻（秒）");
-    lsorted().forEach(function(x){out.push([x.l.trial,csvq(x.l.pid||""),x.l.no,x.l.db,x.l.dec].join(","))});
+    out.push("聞く人の位置の音");out.push("実験番号,参加者ID,何回目,音の大きさ（dB）");
+    lsorted().forEach(function(x){out.push([x.l.trial,csvq(x.l.pid||""),x.l.no,x.l.db].join(","))});
     out.push("");
   }
   var LG=getLog();
@@ -851,22 +882,22 @@ function xsheet(rows,widths,numFirst){
   return x+"</sheetData></worksheet>";
 }
 function xlsxBlob(){
-  var head=["条件","回","実験番号","参加者ID"].concat(METRICS.map(function(m){return m.n+"（"+m.u+"）"}));
+  var head=["条件","回","実験番号","参加者ID"].concat(METRICS.filter(function(m,i){return vis(i)}).map(function(m){return m.n+"（"+m.u+"）"}));
   var rec=[head];
   S.conds.forEach(function(c,i){
     for(var k=0;k<5;k++){
-      var vals=METRICS.map(function(m,mi){return S.data[mi][i][k]});
+      var vals=METRICS.map(function(m,mi){return S.data[mi][i][k]}).filter(function(v,mi){return vis(mi)});
       if(vals.every(function(v){return v===""}))continue;
       fixMeta();var mm=S.meta[i][k];rec.push([c,k+1,mm?mm.t:"",mm?mm.p:""].concat(vals));
     }
   });
-  var av=[["条件"].concat(METRICS.map(function(m){return m.n+"の平均（"+m.u+"）"}))];
+  var av=[["条件"].concat(METRICS.filter(function(m,i){return vis(i)}).map(function(m){return m.n+"の平均（"+m.u+"）"}))];
   S.conds.forEach(function(c,i){
-    av.push([c].concat(METRICS.map(function(m,mi){var a=avg(S.data[mi][i]);return a===null?"":Math.round(a*100)/100})));
+    av.push([c].concat(METRICS.map(function(m,mi){var a=avg(S.data[mi][i]);return a===null?"":Math.round(a*100)/100}).filter(function(v,mi){return vis(mi)})));
   });
   var NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
   var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  var w1=[16,6,12,14].concat(METRICS.map(function(){return 20})),w2=[16].concat(METRICS.map(function(){return 24}));
+  var nv=METRICS.filter(function(m,i){return vis(i)}).length,w1=[16,6,12,14].concat(Array(nv).fill(20)),w2=[16].concat(Array(nv).fill(24));
   return zipStore([
     {name:"[Content_Types].xml",text:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:"_rels/.rels",text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
@@ -876,7 +907,7 @@ function xlsxBlob(){
     {name:"xl/worksheets/sheet1.xml",text:xsheet(rec,w1)},
     {name:"xl/worksheets/sheet2.xml",text:xsheet(av,w2)},
     {name:"xl/worksheets/sheet3.xml",text:xsheet([["実験番号","参加者ID（叩く人）","順番","条件"]].concat(getLog().map(function(l){return[l.trial,l.pid,l.no,l.name]})),[12,18,10,24],true)},
-    {name:"xl/worksheets/sheet4.xml",text:xsheet([["実験番号","参加者ID（聞く人）","何回目","音の大きさ（dB）","余韻（秒）"]].concat(lsorted().map(function(x){return[x.l.trial,x.l.pid||"",x.l.no,x.l.db,x.l.dec]})),[12,18,10,20,14],true)}
+    {name:"xl/worksheets/sheet4.xml",text:xsheet([["実験番号","参加者ID（聞く人）","何回目","音の大きさ（dB）"]].concat(lsorted().map(function(x){return[x.l.trial,x.l.pid||"",x.l.no,x.l.db]})),[12,18,10,20],true)}
   ]);
 }
 $("savex").onclick=function(){
